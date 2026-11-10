@@ -71,6 +71,21 @@ describe('Orderly Predict docs corpus', () => {
     expect(contentOf('predict-errors')).toContain('BINARY_ORDER_TYPE_NOT_SUPPORTED');
   });
 
+  it('documents the Predict Index TWAP settlement rule', () => {
+    const rounds = contentOf('predict-rounds');
+    expect(rounds).toContain('rolling 60-second time-weighted average');
+    expect(rounds).toContain('settlement_index_symbol');
+    expect(rounds).toContain('SPOT_BTCTWAP60S_USDC');
+    expect(rounds).not.toContain('first index price observed');
+
+    const market = contentOf('predict-market-data');
+    expect(market).toContain('SPOT_BTCTWAP60S_USDC@indexprice');
+    expect(market).toContain('settlement_index_symbol');
+    expect(market).not.toContain('drawn from the underlying index');
+
+    expect(contentOf('predict-sdk-integration')).toContain('3.4.1');
+  });
+
   it('publishes the live fee schedule', () => {
     const fees = contentOf('predict-fees');
     for (const rate of ['600 bps', '400 bps', '375 bps', '350 bps', '325 bps', '300 bps']) {
