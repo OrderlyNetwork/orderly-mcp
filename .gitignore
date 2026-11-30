@@ -1,8 +1,7 @@
 # Dependencies
 node_modules/
-.yarn/
-.yarnrc
-yarn-error.log
+.pnpm-store/
+pnpm-debug.log*
 package-lock.json
 npm-debug.log*
 

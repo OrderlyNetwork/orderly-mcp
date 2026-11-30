@@ -82,8 +82,8 @@ If you prefer to configure manually or the automatic setup doesn't work for your
 
 #### Prerequisites
 
-- Node.js 18 or higher
-- Yarn (or npm)
+- Node.js 24 or higher
+- pnpm 12+ (via corepack)
 
 #### Setup from Source
 
@@ -96,13 +96,13 @@ cd orderly-mcp
 2. **Install dependencies**:
 
 ```bash
-yarn install
+pnpm install
 ```
 
 3. **Build the project**:
 
 ```bash
-yarn build
+pnpm build
 ```
 
 ### Hosted Server
@@ -136,7 +136,7 @@ The MCP server supports two modes:
 Use this for local AI assistants:
 
 ```bash
-yarn start
+pnpm start
 ```
 
 #### Manual Configuration
@@ -210,7 +210,7 @@ args = ["@orderly.network/mcp-server@latest"]
 Run as an HTTP server for remote access:
 
 ```bash
-yarn start:http
+pnpm start:http
 ```
 
 The server will start on port 3000 (or `PORT` env var):
@@ -237,7 +237,7 @@ The Docker image runs in stateless HTTP mode by default.
 For development with auto-rebuild:
 
 ```bash
-yarn dev
+pnpm dev
 ```
 
 ### Code Quality
@@ -246,19 +246,19 @@ This project uses ESLint and Prettier for code quality:
 
 ```bash
 # Run linting
-yarn lint
+pnpm lint
 
 # Fix linting issues
-yarn lint:fix
+pnpm lint:fix
 
 # Format code
-yarn format
+pnpm format
 
 # Check formatting
-yarn format:check
+pnpm format:check
 
 # Type check
-yarn typecheck
+pnpm typecheck
 ```
 
 ## Available Tools
@@ -545,7 +545,7 @@ All data files in `src/data/` are auto-generated via scripts in the `scripts/` f
 Refresh all OpenAPI-sourced data (no AI calls, no API keys, internet only):
 
 ```bash
-yarn update:free
+pnpm update:free
 ```
 
 This runs: `generate_api_from_openapi`, `generate_indexer_api`, `generate_sv_api`, `generate_contracts`, and `generate_orderly_one_api`, then builds and tests.
@@ -591,7 +591,7 @@ node scripts/generate_orderly_one_api.js
 node scripts/generate_contracts.js
 
 # 10. Build and test
-yarn build && yarn test:run
+pnpm build && pnpm test:run
 ```
 
 ### Update Only Documentation
@@ -606,7 +606,7 @@ node scripts/analyze_docs.js
 node scripts/generate_mcp_data.js
 
 # 3. Build
-yarn build
+pnpm build
 ```
 
 ### Data Files

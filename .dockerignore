@@ -1,6 +1,7 @@
 node_modules
+.pnpm-store
 npm-debug.log
-yarn-error.log
+pnpm-debug.log*
 .git
 .gitignore
 README.md
@@ -29,5 +30,4 @@ docs_analysis.json
 .temp-sdk/
 .eslintrc*
 .prettierrc*
-tsconfig.json
 eslint.config.*

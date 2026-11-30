@@ -60,7 +60,7 @@ describe('sdk-symbols data integrity', () => {
     expect(Number.isNaN(generatedAt)).toBe(false);
     const ageDays = (Date.now() - generatedAt) / 86_400_000;
     // If this fails, re-run: SDK_DOCS_LOCAL_ROOT=<js-sdk> node scripts/generate_sdk_symbols.js
-    // or `yarn update:free` for the npm-tarball path.
+    // or `pnpm update:free` for the npm-tarball path.
     expect(ageDays).toBeLessThan(90);
   });
 

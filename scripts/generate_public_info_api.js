@@ -602,7 +602,7 @@ async function main() {
   console.log(`   - Freshness rows: ${overview.freshness.length}`);
   console.log('\nNext steps:');
   console.log('   1. Review src/data/public-info-api.json');
-  console.log('   2. Run: yarn build && yarn test:run\n');
+  console.log('   2. Run: pnpm build && pnpm test:run\n');
 }
 
 main().catch((err) => {

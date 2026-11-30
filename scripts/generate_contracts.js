@@ -245,7 +245,7 @@ async function main() {
       0
     )}`
   );
-  console.log('\n🎉 Done! Run `yarn build` to compile the changes.');
+  console.log('\n🎉 Done! Run `pnpm build` to compile the changes.');
 }
 
 main();

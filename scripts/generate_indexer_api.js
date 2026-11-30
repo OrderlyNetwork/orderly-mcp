@@ -435,7 +435,7 @@ async function main() {
     console.log(`   - File: ${OUTPUT_FILE}\n`);
     console.log('Next steps:');
     console.log('   1. Review the generated indexer-api.json');
-    console.log('   2. Run: yarn build && yarn test:run\n');
+    console.log('   2. Run: pnpm build && pnpm test:run\n');
   } catch (error) {
     console.error('\n❌ Fatal error:', error.message);
     console.error(error.stack);

@@ -564,7 +564,7 @@ async function main() {
     console.log('   1. Review the generated orderly-one-api.json');
     console.log('   2. Create src/tools/orderlyOneApi.ts tool');
     console.log('   3. Update src/server.ts to register the tool');
-    console.log('   4. Run: yarn build && yarn test:run\n');
+    console.log('   4. Run: pnpm build && pnpm test:run\n');
   } catch (error) {
     console.error('\n❌ Fatal error:', error.message);
     console.error(error.stack);

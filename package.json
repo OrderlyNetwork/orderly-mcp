@@ -9,14 +9,15 @@
   "description": "MCP Server for Orderly Network - Documentation and SDK patterns",
   "main": "dist/index.js",
   "type": "module",
+  "packageManager": "pnpm@12.18.0",
   "scripts": {
     "build": "node scripts/build.js",
     "build:types": "tsc --declaration --emitDeclarationOnly",
     "dev": "node scripts/build.js --watch",
     "start": "node dist/index.js",
     "start:http": "node dist/http-server.js",
-    "prepare": "yarn build",
-    "prepublishOnly": "yarn typecheck && yarn lint && yarn test:run && yarn build",
+    "prepare": "pnpm build",
+    "prepublishOnly": "pnpm typecheck && pnpm lint && pnpm test:run && pnpm build",
     "lint": "eslint src --ext .ts,.tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
@@ -25,7 +26,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "update:free": "node scripts/generate_api_from_openapi.js && node scripts/generate_indexer_api.js && node scripts/generate_sv_api.js && node scripts/generate_contracts.js && node scripts/generate_orderly_one_api.js && node scripts/generate_sdk_symbols.js && yarn build && yarn test:run"
+    "update:free": "node scripts/generate_api_from_openapi.js && node scripts/generate_indexer_api.js && node scripts/generate_sv_api.js && node scripts/generate_contracts.js && node scripts/generate_orderly_one_api.js && node scripts/generate_sdk_symbols.js && pnpm build && pnpm test:run"
   },
   "keywords": [
     "orderly",
@@ -44,7 +45,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.25.3",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "commander": "^12.0.0",
     "deepmerge": "^4.3.1",
     "execa": "^9.0.0",
@@ -54,9 +55,10 @@
     "kleur": "^4.1.5",
     "prompts": "^2.4.2",
     "yaml": "^2.8.2",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/express": "^4.17.21",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.0.0",
@@ -65,7 +67,7 @@
     "@typescript-eslint/parser": "^8.54.0",
     "JSONStream": "^1.3.5",
     "dotenv": "^17.2.3",
-    "esbuild": "^0.27.2",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
     "eslint-import-resolver-typescript": "^4.4.4",
@@ -75,7 +77,7 @@
     "prettier": "^3.8.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.54.0",
-    "vitest": "^3.0.0"
+    "vitest": "5.1.1"
   },
   "bin": {
     "orderly-mcp": "dist/cli/index.js",

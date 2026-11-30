@@ -9,7 +9,7 @@ This is a Model Context Protocol (MCP) server that provides Orderly Network docu
 - TypeScript (ES modules)
 - MCP SDK for tool/resource definitions
 - Vitest for testing
-- Yarn for package management
+- pnpm for package management (pinned via `packageManager`)
 - ESLint + Prettier for code quality
 
 ## Architecture
@@ -54,7 +54,7 @@ This is a Model Context Protocol (MCP) server that provides Orderly Network docu
 ### Build Project
 
 ```bash
-yarn build
+pnpm build
 ```
 
 ### Refresh API Data (Free)
@@ -62,7 +62,7 @@ yarn build
 Regenerate all OpenAPI-sourced data files with no AI calls or API keys:
 
 ```bash
-yarn update:free
+pnpm update:free
 ```
 
 Runs: `generate_api_from_openapi`, `generate_indexer_api`, `generate_sv_api`,
@@ -71,19 +71,19 @@ Runs: `generate_api_from_openapi`, `generate_indexer_api`, `generate_sv_api`,
 ### Run Tests
 
 ```bash
-yarn test:run          # Run all tests once
-yarn test              # Watch mode
-yarn test:coverage     # With coverage report
+pnpm test:run          # Run all tests once
+pnpm test              # Watch mode
+pnpm test:coverage     # With coverage report
 ```
 
 ### Code Quality
 
 ```bash
-yarn lint              # Check for issues
-yarn lint:fix          # Fix auto-fixable issues
-yarn format            # Format all files
-yarn format:check      # Check formatting
-yarn typecheck         # TypeScript check
+pnpm lint              # Check for issues
+pnpm lint:fix          # Fix auto-fixable issues
+pnpm format            # Format all files
+pnpm format:check      # Check formatting
+pnpm typecheck         # TypeScript check
 ```
 
 > `.prettierignore` excludes generated artifacts (`src/data/**/*.json`, root
@@ -96,7 +96,7 @@ After any source change, run the full gate and ensure **all** pass before
 reporting a task complete:
 
 ```bash
-yarn typecheck && yarn lint && yarn format:check && yarn test:run && yarn build
+pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:run && pnpm build
 ```
 
 - **`typecheck`** — `tsc --noEmit`; must be error-free.
@@ -114,9 +114,9 @@ pass for a legitimate reason, state that explicitly rather than claiming success
 ### Development
 
 ```bash
-yarn dev               # Watch mode build
-yarn start             # Run built server (stdio mode)
-yarn start:http        # Run HTTP server (port 3000)
+pnpm dev               # Watch mode build
+pnpm start             # Run built server (stdio mode)
+pnpm start:http        # Run HTTP server (port 3000)
 ```
 
 ### Docker
@@ -197,7 +197,7 @@ node scripts/analyze_docs.js
 node scripts/generate_mcp_data.js
 
 # 4. Build and test
-yarn build && yarn test:run
+pnpm build && pnpm test:run
 ```
 
 **Option B: Update Only Documentation**
@@ -212,7 +212,7 @@ node scripts/analyze_docs.js
 node scripts/generate_mcp_data.js
 
 # 3. Build
-yarn build
+pnpm build
 ```
 
 **Option C: Manual Editing (Not Recommended)**
@@ -221,7 +221,7 @@ For emergency fixes, you can edit `src/data/*.json` directly, but these will be 
 
 ```bash
 # Edit files, then validate:
-yarn build && yarn test:run
+pnpm build && pnpm test:run
 ```
 
 ### Scripts Reference
@@ -358,7 +358,7 @@ node scripts/generate_sdk_symbols.js
 SDK_DOCS_VERSION=1.1.7 node scripts/generate_sdk_symbols.js
 ```
 
-Wired into `yarn update:free`.
+Wired into `pnpm update:free`.
 
 #### `scripts/analyze_sdk.js`
 
@@ -619,7 +619,7 @@ switch (uri) { case "orderly://resource": ... }
 
 - Check TypeScript version compatibility
 - Ensure `with { type: "json" }` not `assert`
-- Run `yarn typecheck` for detailed errors
+- Run `pnpm typecheck` for detailed errors
 
 **MCP Connection Issues:**
 

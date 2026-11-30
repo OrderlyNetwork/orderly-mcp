@@ -80,7 +80,7 @@ This creates:
 ### Step 3: Build and Test
 
 ```bash
-yarn build && yarn test:run
+pnpm build && pnpm test:run
 ```
 
 ## Scripts Reference

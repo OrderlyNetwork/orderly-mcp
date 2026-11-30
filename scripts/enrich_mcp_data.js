@@ -270,8 +270,8 @@ async function validateAndSummarize() {
 
   console.log('\nNext steps:');
   console.log('   1. Review the enriched data');
-  console.log('   2. Run tests: yarn test:run');
-  console.log('   3. Build project: yarn build');
+  console.log('   2. Run tests: pnpm test:run');
+  console.log('   3. Build project: pnpm build');
   console.log('   4. Commit changes with git');
 }
 

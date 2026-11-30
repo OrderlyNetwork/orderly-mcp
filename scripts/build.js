@@ -226,7 +226,7 @@ async function build() {
         const { execSync } = await import('child_process');
         // Drop stale .d.ts files so tsc regenerates only current sources
         removeStaleDeclarations(distDir);
-        execSync('yarn build:types', { stdio: 'inherit', cwd: projectRoot });
+        execSync('pnpm build:types', { stdio: 'inherit', cwd: projectRoot });
       } catch (e) {
         console.warn('   ⚠️ Type generation failed (non-critical)');
       }

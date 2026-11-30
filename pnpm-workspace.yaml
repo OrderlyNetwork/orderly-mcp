@@ -1,0 +1,8 @@
+# Supply-chain hardening: block packages published <24h ago and only allow
+# explicitly approved dependency build scripts.
+minimumReleaseAge: 1440
+allowBuilds:
+  esbuild: true
+permissions:
+  dotenv:
+    skills: false

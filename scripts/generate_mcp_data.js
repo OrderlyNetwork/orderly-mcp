@@ -1622,7 +1622,7 @@ async function main() {
     console.log('\nGenerated files:');
     console.log('  - src/data/documentation.json');
     console.log('  - src/data/workflows.json');
-    console.log('\nNext step: yarn build && yarn test:run');
+    console.log('\nNext step: pnpm build && pnpm test:run');
   } catch (error) {
     console.error('\n❌ Error during generation:', error.message);
     console.error(error.stack);
