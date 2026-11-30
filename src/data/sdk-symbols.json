@@ -1,26 +1,26 @@
 {
   "metadata": {
     "sourcePackage": "@orderly.network/sdk-docs",
-    "sourceVersion": "1.4.0",
+    "sourceVersion": "1.4.2",
     "source": "npm-tarball",
     "schemaVersion": "1",
-    "gitSha": "ff224ba5c32b90036031755c489cd0d771233991",
-    "generatedAt": "2026-10-30T09:03:35.456Z",
+    "gitSha": "6871bdb833937151d1bc8645a75f7dbc55b85b05",
+    "generatedAt": "2026-11-24T09:40:23.248Z",
     "counts": {
       "raw": {
-        "hook": 732,
-        "type": 1819,
-        "component": 936,
-        "function": 1383
+        "hook": 736,
+        "type": 1821,
+        "component": 937,
+        "function": 1396
       },
       "kept": {
-        "hook": 645,
+        "hook": 649,
         "type": 173,
         "component": 127,
-        "function": 368
+        "function": 375
       }
     },
-    "totalSymbols": 1313
+    "totalSymbols": 1324
   },
   "symbols": [
     {
@@ -2852,7 +2852,7 @@
         "Storage",
         "hooks"
       ],
-      "searchText": "useLocalStorage\nuseLocalStorage(key: string, initialValue: T, options?: { parseJSON: <T>(value: string | null) => T | undefined; }): [any, (value: T) => void]",
+      "searchText": "useLocalStorage\nuseLocalStorage(key: string, initialValue: T, options?: { parseJSON: <T>(value: string | null) => T | undefined; }): [any, Dispatch<SetStateAction<T>>]",
       "record": {
         "name": "useLocalStorage",
         "package": "@orderly.network/hooks",
@@ -2874,7 +2874,7 @@
             "optional": true
           }
         ],
-        "returns": "[any, (value: T) => void]"
+        "returns": "[any, Dispatch<SetStateAction<T>>]"
       }
     },
     {
@@ -5848,7 +5848,7 @@
         "Internal",
         "hooks"
       ],
-      "searchText": "useOrderEntryNextInternal\nuseOrderEntryNextInternal(symbol: string, options?: { initialOrder?: Omit<Partial<OrderlyOrder>, \"symbol\"> | undefined; symbolInfo?: SymbolExt | undefined; symbolLeverage?: number | undefined; }): { readonly formattedOrder: OrderlyOrder; readonly setValue: (key: \"symbol\" | \"type\" | \"side\" | \"order_type\" | \"margin_mode\" | \"order_type_ext\" | \"order_price\" | \"order_quantity\" | ... 41 more ... | \"sl_order_type\", value: any, additional?: { ...; } | undefined) => Partial<...> | undefined; ... 6 more ...; readonly o...",
+      "searchText": "useOrderEntryNextInternal\nuseOrderEntryNextInternal(symbol: string, options?: { initialOrder?: Omit<Partial<OrderlyOrder>, \"symbol\"> | undefined; symbolInfo?: SymbolExt | undefined; symbolLeverage?: number | undefined; lockedTPSLTriggers?: Partial<...> | undefined; unroundedTPSLPnl?: boolean | undefined; }): { readonly formattedOrder: OrderlyOrder; readonly setValue: (key: \"symbol\" | \"type\" | \"side\" | \"order_type\" | \"margin_mode\" | \"order_type_ext\" | \"order_price\" | \"order_quantity\" | ... 41 more ... | \"sl_order_type\", value: any, additional?: { ...; } | undefined) => Partial<...> | undefined; ... 6 more ...; readonly o...",
       "record": {
         "name": "useOrderEntryNextInternal",
         "package": "@orderly.network/hooks",
@@ -5861,7 +5861,7 @@
           },
           {
             "name": "options",
-            "type": "{ initialOrder?: Omit<Partial<OrderlyOrder>, \"symbol\"> | undefined; symbolInfo?: SymbolExt | undefined; symbolLeverage?: number | undefined; }",
+            "type": "{ initialOrder?: Omit<Partial<OrderlyOrder>, \"symbol\"> | undefined; symbolInfo?: SymbolExt | undefined; symbolLeverage?: number | undefined; lockedTPSLTriggers?: Partial<...> | undefined; unroundedTPSLPnl?: boolean | undefined; }",
             "optional": true
           }
         ],
@@ -5951,7 +5951,7 @@
         "Info",
         "hooks"
       ],
-      "searchText": "useRestrictedInfo\nuseRestrictedInfo(options?: RestrictedInfoOptions | undefined): { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestriction | undefined...",
+      "searchText": "useRestrictedInfo\nuseRestrictedInfo(options?: RestrictedInfoOptions | undefined): { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }",
       "record": {
         "name": "useRestrictedInfo",
         "package": "@orderly.network/hooks",
@@ -5963,7 +5963,7 @@
             "optional": true
           }
         ],
-        "returns": "{ ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestriction | undefined..."
+        "returns": "{ ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }"
       }
     },
     {
@@ -7903,6 +7903,44 @@
       }
     },
     {
+      "id": "hook.useSymbolInfoBarRiskNoticeDismissal",
+      "name": "useSymbolInfoBarRiskNoticeDismissal",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/markets-core",
+      "sourcePath": "packages/markets-core/src/components/symbolInfoBarFull/useSymbolInfoBarRiskNoticeDismissal.ts",
+      "keywords": [
+        "useSymbolInfoBarRiskNoticeDismissal",
+        "use",
+        "Symbol",
+        "Info",
+        "Bar",
+        "Risk",
+        "Notice",
+        "Dismissal",
+        "markets-core"
+      ],
+      "searchText": "useSymbolInfoBarRiskNoticeDismissal\nuseSymbolInfoBarRiskNoticeDismissal(symbol: string, isPreTge?: boolean | undefined): any",
+      "record": {
+        "name": "useSymbolInfoBarRiskNoticeDismissal",
+        "package": "@orderly.network/markets-core",
+        "sourcePath": "packages/markets-core/src/components/symbolInfoBarFull/useSymbolInfoBarRiskNoticeDismissal.ts",
+        "params": [
+          {
+            "name": "symbol",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "isPreTge",
+            "type": "boolean | undefined",
+            "optional": true
+          }
+        ],
+        "returns": "any"
+      }
+    },
+    {
       "id": "hook.useHorizontalMarketsScript",
       "name": "useHorizontalMarketsScript",
       "kind": "hook",
@@ -9022,7 +9060,7 @@
         "Markets",
         "prediction"
       ],
-      "searchText": "usePredictionMarkets\nShared metadata; page selection and form state belong to the page.\nusePredictionMarkets(__0?: UsePredictionMarketsOptions): PredictionMarketsState",
+      "searchText": "usePredictionMarkets\nShared metadata; page selection and form state belong to the page.\nusePredictionMarkets(__0?: UsePredictionMarketsOptions & { refreshOnWake?: boolean | undefined; }): PredictionMarketsState",
       "record": {
         "name": "usePredictionMarkets",
         "package": "@orderly.network/prediction",
@@ -9031,7 +9069,7 @@
         "params": [
           {
             "name": "__0",
-            "type": "UsePredictionMarketsOptions",
+            "type": "UsePredictionMarketsOptions & { refreshOnWake?: boolean | undefined; }",
             "optional": true
           }
         ],
@@ -9052,7 +9090,7 @@
         "Rounds",
         "prediction"
       ],
-      "searchText": "useBinaryRounds\nRound lifecycle driven by the unified Binary info snapshot\n(`GET /v1/public/binary/info`, api-spec §4). Phases are derived locally from\nserver-calibrated time (the middleware stamps the envelope timestamp offset\nfrom any REST response), the waiting-result phase polls the detail endpoint\nfrom T1 with jitter, backing off after 30s until an official result arrives.\nAccepted contracts remain available after leaving the snapshot.\nuseBinaryRounds(__0: UseBinaryRoundsArgs): { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 25 more ...; goToLiveRound: () => void; }",
+      "searchText": "useBinaryRounds\nRound lifecycle driven by the unified Binary info snapshot\n(`GET /v1/public/binary/info`, api-spec §4). Phases are derived locally from\nserver-calibrated time (the middleware stamps the envelope timestamp offset\nfrom any REST response), the waiting-result phase polls the detail endpoint\nfrom T1 with jitter, backing off after 30s until an official result arrives.\nAccepted contracts remain available after leaving the snapshot.\nuseBinaryRounds(__0: UseBinaryRoundsArgs): { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 26 more ...; goToLiveRound: () => void; }",
       "record": {
         "name": "useBinaryRounds",
         "package": "@orderly.network/prediction",
@@ -9065,7 +9103,7 @@
             "optional": false
           }
         ],
-        "returns": "{ rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 25 more ...; goToLiveRound: () => void; }"
+        "returns": "{ rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 26 more ...; goToLiveRound: () => void; }"
       }
     },
     {
@@ -9647,7 +9685,7 @@
         "Script",
         "prediction"
       ],
-      "searchText": "usePredictionScript\nusePredictionScript(regionRestricted?: boolean, active?: boolean, activeLive?: boolean, selection: { symbol?: string | undefined; onSymbolSelect: (symbol: string) => void; }): { rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 25 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }",
+      "searchText": "usePredictionScript\nusePredictionScript(regionRestricted?: boolean, active?: boolean, activeLive?: boolean, selection: { symbol?: string | undefined; onSymbolSelect: (symbol: string) => void; }): { rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 26 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }",
       "record": {
         "name": "usePredictionScript",
         "package": "@orderly.network/prediction",
@@ -9674,7 +9712,7 @@
             "optional": false
           }
         ],
-        "returns": "{ rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 25 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }"
+        "returns": "{ rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 26 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }"
       }
     },
     {
@@ -10258,7 +10296,7 @@
         "Script",
         "prediction"
       ],
-      "searchText": "useRoundResultScript\nuseRoundResultScript(state: { rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 25 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }): { row: BinaryInfoDetail | undefined; outcome: PredictionResult | undefined; detailAvailable: boolean; detailLoading: boolean; detailFailed: boolean; ... 5 more ...; historyFailed: boolean; }",
+      "searchText": "useRoundResultScript\nuseRoundResultScript(state: { rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 26 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }): { row: BinaryInfoDetail | undefined; outcome: PredictionResult | undefined; detailAvailable: boolean; detailLoading: boolean; detailFailed: boolean; ... 5 more ...; historyFailed: boolean; }",
       "record": {
         "name": "useRoundResultScript",
         "package": "@orderly.network/prediction",
@@ -10266,7 +10304,7 @@
         "params": [
           {
             "name": "state",
-            "type": "{ rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 25 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }",
+            "type": "{ rounds: { rows: BinaryInfoRow[]; marketRows: BinaryInfoRow[]; markets: PredictionMarket[]; market: { currentRow: BinaryInfoRow; ... 6 more ...; indexPriceSymbol: string; } | undefined; ... 26 more ...; goToLiveRound: () => void; }; ... 115 more ...; pendingOrdersComplete: boolean; }",
             "optional": false
           }
         ],
@@ -10573,6 +10611,107 @@
       }
     },
     {
+      "id": "hook.useLinkDevice",
+      "name": "useLinkDevice",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/react-app",
+      "sourcePath": "packages/app/src/hooks/useLinkDevice.ts",
+      "keywords": [
+        "useLinkDevice",
+        "use",
+        "Link",
+        "Device",
+        "react-app"
+      ],
+      "searchText": "useLinkDevice\nuseLinkDevice(): { linkDevice: () => Promise<void>; }",
+      "record": {
+        "name": "useLinkDevice",
+        "package": "@orderly.network/react-app",
+        "sourcePath": "packages/app/src/hooks/useLinkDevice.ts",
+        "params": [],
+        "returns": "{ linkDevice: () => Promise<void>; }"
+      }
+    },
+    {
+      "id": "hook.useWalletStateHandle",
+      "name": "useWalletStateHandle",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/react-app",
+      "sourcePath": "packages/app/src/hooks/useWalletStateHandle.ts",
+      "keywords": [
+        "useWalletStateHandle",
+        "use",
+        "Wallet",
+        "State",
+        "Handle",
+        "react-app"
+      ],
+      "searchText": "useWalletStateHandle\nuseWalletStateHandle(options: { currentChainId?: number | undefined; }): { connectWallet: () => Promise<WalletConnectResult | null>; wrongNetwork: boolean; }",
+      "record": {
+        "name": "useWalletStateHandle",
+        "package": "@orderly.network/react-app",
+        "sourcePath": "packages/app/src/hooks/useWalletStateHandle.ts",
+        "params": [
+          {
+            "name": "options",
+            "type": "{ currentChainId?: number | undefined; }",
+            "optional": false
+          }
+        ],
+        "returns": "{ connectWallet: () => Promise<WalletConnectResult | null>; wrongNetwork: boolean; }"
+      }
+    },
+    {
+      "id": "hook.useAppContext",
+      "name": "useAppContext",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/react-app",
+      "sourcePath": "packages/app/src/provider/appStateContext.tsx",
+      "keywords": [
+        "useAppContext",
+        "use",
+        "App",
+        "Context",
+        "react-app"
+      ],
+      "searchText": "useAppContext\nuseAppContext(): AppContextState",
+      "record": {
+        "name": "useAppContext",
+        "package": "@orderly.network/react-app",
+        "sourcePath": "packages/app/src/provider/appStateContext.tsx",
+        "params": [],
+        "returns": "AppContextState"
+      }
+    },
+    {
+      "id": "hook.useOrderNotificationsEnabled",
+      "name": "useOrderNotificationsEnabled",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/react-app",
+      "sourcePath": "packages/app/src/hooks/useOrderNotificationsEnabled.ts",
+      "keywords": [
+        "useOrderNotificationsEnabled",
+        "use",
+        "Order",
+        "Notifications",
+        "Enabled",
+        "react-app"
+      ],
+      "searchText": "useOrderNotificationsEnabled\nBrowser preference for order status popups.\n\nThe stored preference only applies while the host exposes the switch via\n`widgetConfigs.setting.showOrderNotifications`; otherwise popups stay on, so\nusers are never left with notifications disabled and no way to re-enable them.\nuseOrderNotificationsEnabled(): { configurable: boolean; enabled: boolean; setEnabled: Dispatch<SetStateAction<boolean>>; }",
+      "record": {
+        "name": "useOrderNotificationsEnabled",
+        "package": "@orderly.network/react-app",
+        "sourcePath": "packages/app/src/hooks/useOrderNotificationsEnabled.ts",
+        "jsDoc": "Browser preference for order status popups.\n\nThe stored preference only applies while the host exposes the switch via\n`widgetConfigs.setting.showOrderNotifications`; otherwise popups stay on, so\nusers are never left with notifications disabled and no way to re-enable them.",
+        "params": [],
+        "returns": "{ configurable: boolean; enabled: boolean; setEnabled: Dispatch<SetStateAction<boolean>>; }"
+      }
+    },
+    {
       "id": "hook.useExecutionReport",
       "name": "useExecutionReport",
       "kind": "hook",
@@ -10694,29 +10833,6 @@
       }
     },
     {
-      "id": "hook.useLinkDevice",
-      "name": "useLinkDevice",
-      "kind": "hook",
-      "category": "SDK Hook",
-      "package": "@orderly.network/react-app",
-      "sourcePath": "packages/app/src/hooks/useLinkDevice.ts",
-      "keywords": [
-        "useLinkDevice",
-        "use",
-        "Link",
-        "Device",
-        "react-app"
-      ],
-      "searchText": "useLinkDevice\nuseLinkDevice(): { linkDevice: () => Promise<void>; }",
-      "record": {
-        "name": "useLinkDevice",
-        "package": "@orderly.network/react-app",
-        "sourcePath": "packages/app/src/hooks/useLinkDevice.ts",
-        "params": [],
-        "returns": "{ linkDevice: () => Promise<void>; }"
-      }
-    },
-    {
       "id": "hook.useSettleEvent",
       "name": "useSettleEvent",
       "kind": "hook",
@@ -10784,59 +10900,6 @@
         "sourcePath": "packages/app/src/hooks/useWalletEvent.ts",
         "params": [],
         "returns": "void"
-      }
-    },
-    {
-      "id": "hook.useWalletStateHandle",
-      "name": "useWalletStateHandle",
-      "kind": "hook",
-      "category": "SDK Hook",
-      "package": "@orderly.network/react-app",
-      "sourcePath": "packages/app/src/hooks/useWalletStateHandle.ts",
-      "keywords": [
-        "useWalletStateHandle",
-        "use",
-        "Wallet",
-        "State",
-        "Handle",
-        "react-app"
-      ],
-      "searchText": "useWalletStateHandle\nuseWalletStateHandle(options: { currentChainId?: number | undefined; }): { connectWallet: () => Promise<WalletConnectResult | null>; wrongNetwork: boolean; }",
-      "record": {
-        "name": "useWalletStateHandle",
-        "package": "@orderly.network/react-app",
-        "sourcePath": "packages/app/src/hooks/useWalletStateHandle.ts",
-        "params": [
-          {
-            "name": "options",
-            "type": "{ currentChainId?: number | undefined; }",
-            "optional": false
-          }
-        ],
-        "returns": "{ connectWallet: () => Promise<WalletConnectResult | null>; wrongNetwork: boolean; }"
-      }
-    },
-    {
-      "id": "hook.useAppContext",
-      "name": "useAppContext",
-      "kind": "hook",
-      "category": "SDK Hook",
-      "package": "@orderly.network/react-app",
-      "sourcePath": "packages/app/src/provider/appStateContext.tsx",
-      "keywords": [
-        "useAppContext",
-        "use",
-        "App",
-        "Context",
-        "react-app"
-      ],
-      "searchText": "useAppContext\nuseAppContext(): AppContextState",
-      "record": {
-        "name": "useAppContext",
-        "package": "@orderly.network/react-app",
-        "sourcePath": "packages/app/src/provider/appStateContext.tsx",
-        "params": [],
-        "returns": "AppContextState"
       }
     },
     {
@@ -11201,13 +11264,13 @@
         "Script",
         "trading-next"
       ],
-      "searchText": "useTradingScript\nuseTradingScript(): TradingPageState & { tradindviewMaxHeight: number; dataListMinHeight: number; total: number | null; hideAssets: any; setHideAssets: (value: boolean) => void; onShowPortfolioSheet: () => void; ... 24 more ...; horizontalDraggable: boolean; }",
+      "searchText": "useTradingScript\nuseTradingScript(): TradingPageState & { tradindviewMaxHeight: number; dataListMinHeight: number; total: number | null; hideAssets: any; setHideAssets: Dispatch<SetStateAction<boolean>>; ... 25 more ...; horizontalDraggable: boolean; }",
       "record": {
         "name": "useTradingScript",
         "package": "@orderly.network/trading-next",
         "sourcePath": "packages/trading-next/src/pages/trading/trading.script.tsx",
         "params": [],
-        "returns": "TradingPageState & { tradindviewMaxHeight: number; dataListMinHeight: number; total: number | null; hideAssets: any; setHideAssets: (value: boolean) => void; onShowPortfolioSheet: () => void; ... 24 more ...; horizontalDraggable: boolean; }"
+        "returns": "TradingPageState & { tradindviewMaxHeight: number; dataListMinHeight: number; total: number | null; hideAssets: any; setHideAssets: Dispatch<SetStateAction<boolean>>; ... 25 more ...; horizontalDraggable: boolean; }"
       }
     },
     {
@@ -11249,7 +11312,7 @@
         "Script",
         "trading-next"
       ],
-      "searchText": "useDataListScript\nuseDataListScript(props: { symbol: string; className?: string | undefined; sharePnLConfig?: SharePnLConfig | undefined; }): { onCloseAll: (type: TabType) => void; onSymbolChange: ((symbol: Symbol) => void) | undefined; unPnlPriceBasis: any; setUnPnlPriceBasic: (value: string) => void; pnlNotionalDecimalPrecision: any; ... 13 more ...; tpSlOrderCount: number; }",
+      "searchText": "useDataListScript\nuseDataListScript(props: { symbol: string; className?: string | undefined; sharePnLConfig?: SharePnLConfig | undefined; }): { onCloseAll: (type: TabType) => void; onSymbolChange: ((symbol: Symbol) => void) | undefined; unPnlPriceBasis: any; setUnPnlPriceBasic: Dispatch<SetStateAction<string>>; ... 14 more ...; tpSlOrderCount: number; }",
       "record": {
         "name": "useDataListScript",
         "package": "@orderly.network/trading-next",
@@ -11261,7 +11324,7 @@
             "optional": false
           }
         ],
-        "returns": "{ onCloseAll: (type: TabType) => void; onSymbolChange: ((symbol: Symbol) => void) | undefined; unPnlPriceBasis: any; setUnPnlPriceBasic: (value: string) => void; pnlNotionalDecimalPrecision: any; ... 13 more ...; tpSlOrderCount: number; }"
+        "returns": "{ onCloseAll: (type: TabType) => void; onSymbolChange: ((symbol: Symbol) => void) | undefined; unPnlPriceBasis: any; setUnPnlPriceBasic: Dispatch<SetStateAction<string>>; ... 14 more ...; tpSlOrderCount: number; }"
       }
     },
     {
@@ -12116,7 +12179,7 @@
         "Storage",
         "trading-next"
       ],
-      "searchText": "useTradingLocalStorage\nuseTradingLocalStorage(props?: { pnlNotionalDecimalPrecision?: number | undefined; } | undefined): { unPnlPriceBasis: any; setUnPnlPriceBasic: (value: string) => void; pnlNotionalDecimalPrecision: any; setPnlNotionalDecimalPrecision: (value: number) => void; showAllSymbol: any; setShowAllSymbol: (value: boolean) => void; hideAssets: any; setHideAssets: (value: boolean) => void; }",
+      "searchText": "useTradingLocalStorage\nuseTradingLocalStorage(props?: { pnlNotionalDecimalPrecision?: number | undefined; } | undefined): { unPnlPriceBasis: any; setUnPnlPriceBasic: Dispatch<SetStateAction<string>>; pnlNotionalDecimalPrecision: any; setPnlNotionalDecimalPrecision: Dispatch<SetStateAction<number>>; showAllSymbol: any; setShowAllSymbol: Dispatch<...>; hideAssets: any; setHideAssets: Dispatch<...>; }",
       "record": {
         "name": "useTradingLocalStorage",
         "package": "@orderly.network/trading-next",
@@ -12128,7 +12191,7 @@
             "optional": true
           }
         ],
-        "returns": "{ unPnlPriceBasis: any; setUnPnlPriceBasic: (value: string) => void; pnlNotionalDecimalPrecision: any; setPnlNotionalDecimalPrecision: (value: number) => void; showAllSymbol: any; setShowAllSymbol: (value: boolean) => void; hideAssets: any; setHideAssets: (value: boolean) => void; }"
+        "returns": "{ unPnlPriceBasis: any; setUnPnlPriceBasic: Dispatch<SetStateAction<string>>; pnlNotionalDecimalPrecision: any; setPnlNotionalDecimalPrecision: Dispatch<SetStateAction<number>>; showAllSymbol: any; setShowAllSymbol: Dispatch<...>; hideAssets: any; setHideAssets: Dispatch<...>; }"
       }
     },
     {
@@ -12146,7 +12209,7 @@
         "Script",
         "trading-next"
       ],
-      "searchText": "usePositionHeaderScript\nusePositionHeaderScript(inputs: { pnlNotionalDecimalPrecision?: number | undefined; setPnlNotionalDecimalPrecision: (value: number) => void; unPnlPriceBasis: \"markPrice\" | \"lastPrice\"; setUnPnlPriceBasic: (value: string) => void; symbol?: string | undefined; }): { pnlNotionalDecimalPrecision: number | undefined; unrealPnL: number | undefined; unrealPnlROI: number | undefined; notional: number | undefined; showAllSymbol: any; setShowAllSymbol: (value: boolean) => void; symbol: string | undefined; setPnlNotionalDecimalPrecision: (value: number) => void; unPnlPriceBasis: \"mark...",
+      "searchText": "usePositionHeaderScript\nusePositionHeaderScript(inputs: { pnlNotionalDecimalPrecision?: number | undefined; setPnlNotionalDecimalPrecision: (value: number) => void; unPnlPriceBasis: \"markPrice\" | \"lastPrice\"; setUnPnlPriceBasic: (value: string) => void; symbol?: string | undefined; }): { pnlNotionalDecimalPrecision: number | undefined; unrealPnL: number | undefined; unrealPnlROI: number | undefined; notional: number | undefined; showAllSymbol: any; setShowAllSymbol: Dispatch<...>; symbol: string | undefined; setPnlNotionalDecimalPrecision: (value: number) => void; unPnlPriceBasis: \"markPrice\" | \"l...",
       "record": {
         "name": "usePositionHeaderScript",
         "package": "@orderly.network/trading-next",
@@ -12158,7 +12221,7 @@
             "optional": false
           }
         ],
-        "returns": "{ pnlNotionalDecimalPrecision: number | undefined; unrealPnL: number | undefined; unrealPnlROI: number | undefined; notional: number | undefined; showAllSymbol: any; setShowAllSymbol: (value: boolean) => void; symbol: string | undefined; setPnlNotionalDecimalPrecision: (value: number) => void; unPnlPriceBasis: \"mark..."
+        "returns": "{ pnlNotionalDecimalPrecision: number | undefined; unrealPnL: number | undefined; unrealPnlROI: number | undefined; notional: number | undefined; showAllSymbol: any; setShowAllSymbol: Dispatch<...>; symbol: string | undefined; setPnlNotionalDecimalPrecision: (value: number) => void; unPnlPriceBasis: \"markPrice\" | \"l..."
       }
     },
     {
@@ -13782,6 +13845,46 @@
       }
     },
     {
+      "id": "hook.useAnnouncementCardPresentation",
+      "name": "useAnnouncementCardPresentation",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/ui-notification",
+      "sourcePath": "packages/ui-notification/src/hooks/useAnnouncementCardState.ts",
+      "keywords": [
+        "useAnnouncementCardPresentation",
+        "use",
+        "Announcement",
+        "Card",
+        "Presentation",
+        "ui-notification"
+      ],
+      "searchText": "useAnnouncementCardPresentation\nuseAnnouncementCardPresentation(controlled: AnnouncementScaffoldState | undefined, legacy: AnnouncementScaffoldState, hideTips?: boolean): AnnouncementScaffoldState",
+      "record": {
+        "name": "useAnnouncementCardPresentation",
+        "package": "@orderly.network/ui-notification",
+        "sourcePath": "packages/ui-notification/src/hooks/useAnnouncementCardState.ts",
+        "params": [
+          {
+            "name": "controlled",
+            "type": "AnnouncementScaffoldState | undefined",
+            "optional": false
+          },
+          {
+            "name": "legacy",
+            "type": "AnnouncementScaffoldState",
+            "optional": false
+          },
+          {
+            "name": "hideTips",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "returns": "AnnouncementScaffoldState"
+      }
+    },
+    {
       "id": "hook.useMaintenanceAnnouncement",
       "name": "useMaintenanceAnnouncement",
       "kind": "hook",
@@ -14018,7 +14121,7 @@
         "BBOState",
         "ui-order-entry"
       ],
-      "searchText": "useBBOState\nuseBBOState(__0: { tpslSwitch: boolean; order_type?: OrderType | undefined; order_type_ext?: OrderType | undefined; side?: OrderSide | undefined; setOrderValues: (values: Partial<...>) => void; }): { bboStatus: BBOStatus; bboType: any; setBBOType: (value: BBOOrderType | undefined) => void; onBBOChange: (value: BBOOrderType) => void; toggleBBO: () => void; }",
+      "searchText": "useBBOState\nuseBBOState(__0: { tpslSwitch: boolean; order_type?: OrderType | undefined; order_type_ext?: OrderType | undefined; side?: OrderSide | undefined; setOrderValues: (values: Partial<...>) => void; }): { bboStatus: BBOStatus; bboType: any; setBBOType: Dispatch<SetStateAction<BBOOrderType | undefined>>; onBBOChange: (value: BBOOrderType) => void; toggleBBO: () => void; }",
       "record": {
         "name": "useBBOState",
         "package": "@orderly.network/ui-order-entry",
@@ -14030,7 +14133,7 @@
             "optional": false
           }
         ],
-        "returns": "{ bboStatus: BBOStatus; bboType: any; setBBOType: (value: BBOOrderType | undefined) => void; onBBOChange: (value: BBOOrderType) => void; toggleBBO: () => void; }"
+        "returns": "{ bboStatus: BBOStatus; bboType: any; setBBOType: Dispatch<SetStateAction<BBOOrderType | undefined>>; onBBOChange: (value: BBOOrderType) => void; toggleBBO: () => void; }"
       }
     },
     {
@@ -14416,7 +14519,7 @@
         "Field",
         "ui-orders"
       ],
-      "searchText": "useValidateField\nuseValidateField(props: { order: AlgoOrderExt | OrderExt; originValue?: string | undefined; value: string; field: \"symbol\" | \"trigger_price\" | \"price\" | \"type\" | \"order_type\" | ... 44 more ... | \"sl_order_type\"; fieldValues?: Partial<...> | undefined; }): { error: string | undefined; errors: OrderValidationResult; getErrorMsg: (key: \"symbol\" | \"trigger_price\" | \"price\" | \"type\" | \"order_type\" | \"margin_mode\" | ... 43 more ... | \"sl_order_type\", customValue?: string | undefined) => string; }",
+      "searchText": "useValidateField\nuseValidateField(props: { order: AlgoOrderExt | OrderExt; originValue?: string | undefined; value: string; field: \"symbol\" | \"type\" | \"order_type\" | \"margin_mode\" | \"order_type_ext\" | ... 44 more ... | \"sl_order_type\"; fieldValues?: Partial<...> | undefined; }): { error: string | undefined; errors: OrderValidationResult; getErrorMsg: (key: \"symbol\" | \"type\" | \"order_type\" | \"margin_mode\" | \"order_type_ext\" | \"order_price\" | ... 43 more ... | \"sl_order_type\", customValue?: string | undefined) => string; }",
       "record": {
         "name": "useValidateField",
         "package": "@orderly.network/ui-orders",
@@ -14424,11 +14527,11 @@
         "params": [
           {
             "name": "props",
-            "type": "{ order: AlgoOrderExt | OrderExt; originValue?: string | undefined; value: string; field: \"symbol\" | \"trigger_price\" | \"price\" | \"type\" | \"order_type\" | ... 44 more ... | \"sl_order_type\"; fieldValues?: Partial<...> | undefined; }",
+            "type": "{ order: AlgoOrderExt | OrderExt; originValue?: string | undefined; value: string; field: \"symbol\" | \"type\" | \"order_type\" | \"margin_mode\" | \"order_type_ext\" | ... 44 more ... | \"sl_order_type\"; fieldValues?: Partial<...> | undefined; }",
             "optional": false
           }
         ],
-        "returns": "{ error: string | undefined; errors: OrderValidationResult; getErrorMsg: (key: \"symbol\" | \"trigger_price\" | \"price\" | \"type\" | \"order_type\" | \"margin_mode\" | ... 43 more ... | \"sl_order_type\", customValue?: string | undefined) => string; }"
+        "returns": "{ error: string | undefined; errors: OrderValidationResult; getErrorMsg: (key: \"symbol\" | \"type\" | \"order_type\" | \"margin_mode\" | \"order_type_ext\" | \"order_price\" | ... 43 more ... | \"sl_order_type\", customValue?: string | undefined) => string; }"
       }
     },
     {
@@ -15404,13 +15507,13 @@
         "Script",
         "ui-scaffold"
       ],
-      "searchText": "useRestrictedInfoScript\nuseRestrictedInfoScript(): { restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestr...",
+      "searchText": "useRestrictedInfoScript\nuseRestrictedInfoScript(): { restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }; ...",
       "record": {
         "name": "useRestrictedInfoScript",
         "package": "@orderly.network/ui-scaffold",
         "sourcePath": "packages/ui-scaffold/src/components/restrictedInfo/restrictedInfo.script.tsx",
         "params": [],
-        "returns": "{ restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestr..."
+        "returns": "{ restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }; ..."
       }
     },
     {
@@ -15842,7 +15945,7 @@
         "TPSLBuilder",
         "ui-tpsl"
       ],
-      "searchText": "useTPSLBuilder\nuseTPSLBuilder(options: TPSLBuilderOptions & PropsWithTriggerPrice): { readonly isEditing: boolean | undefined; readonly disableTPOrderTypeSelector: boolean; readonly disableSLOrderTypeSelector: boolean; readonly disableTPTriggerEditing: boolean; ... 18 more ...; readonly setValues: (values: Partial<...>) => void; }",
+      "searchText": "useTPSLBuilder\nuseTPSLBuilder(options: TPSLBuilderOptions & PropsWithTriggerPrice): { readonly isEditing: boolean | undefined; readonly disableTPOrderTypeSelector: boolean; readonly disableSLOrderTypeSelector: boolean; readonly disableTPTriggerEditing: boolean; ... 18 more ...; readonly setValues: (values: Partial<...>, syncPrices?: boolean | undefined) => void; }",
       "record": {
         "name": "useTPSLBuilder",
         "package": "@orderly.network/ui-tpsl",
@@ -15854,7 +15957,7 @@
             "optional": false
           }
         ],
-        "returns": "{ readonly isEditing: boolean | undefined; readonly disableTPOrderTypeSelector: boolean; readonly disableSLOrderTypeSelector: boolean; readonly disableTPTriggerEditing: boolean; ... 18 more ...; readonly setValues: (values: Partial<...>) => void; }"
+        "returns": "{ readonly isEditing: boolean | undefined; readonly disableTPOrderTypeSelector: boolean; readonly disableSLOrderTypeSelector: boolean; readonly disableTPTriggerEditing: boolean; ... 18 more ...; readonly setValues: (values: Partial<...>, syncPrices?: boolean | undefined) => void; }"
       }
     },
     {
@@ -15980,7 +16083,7 @@
         "Order",
         "ui-tpsl"
       ],
-      "searchText": "useEditBracketOrder\nuseEditBracketOrder(props: { order: AlgoOrderExt; }): { symbol: string; symbolInfo: SymbolExt; slPriceError: OrderValidationResult | null; estLiqPrice: number | null; side: OrderSide | undefined; ... 8 more ...; disableSLOrderTypeSelector: boolean; }",
+      "searchText": "useEditBracketOrder\nuseEditBracketOrder(props: { order: AlgoOrderExt; }): { symbol: string; symbolInfo: SymbolExt; slPriceError: OrderValidationResult | null; estLiqPrice: number | null; side: OrderSide | undefined; ... 10 more ...; disableSLTriggerEditing: boolean; }",
       "record": {
         "name": "useEditBracketOrder",
         "package": "@orderly.network/ui-tpsl",
@@ -15992,7 +16095,7 @@
             "optional": false
           }
         ],
-        "returns": "{ symbol: string; symbolInfo: SymbolExt; slPriceError: OrderValidationResult | null; estLiqPrice: number | null; side: OrderSide | undefined; ... 8 more ...; disableSLOrderTypeSelector: boolean; }"
+        "returns": "{ symbol: string; symbolInfo: SymbolExt; slPriceError: OrderValidationResult | null; estLiqPrice: number | null; side: OrderSide | undefined; ... 10 more ...; disableSLTriggerEditing: boolean; }"
       }
     },
     {
@@ -16639,13 +16742,13 @@
         "Slippage",
         "ui-transfer"
       ],
-      "searchText": "useSlippage\nuseSlippage(): { slippage: any; onSlippageChange: (value: number) => void; }",
+      "searchText": "useSlippage\nuseSlippage(): { slippage: any; onSlippageChange: Dispatch<SetStateAction<number>>; }",
       "record": {
         "name": "useSlippage",
         "package": "@orderly.network/ui-transfer",
         "sourcePath": "packages/ui-transfer/src/components/depositForm/swap/useSlippage.ts",
         "params": [],
-        "returns": "{ slippage: any; onSlippageChange: (value: number) => void; }"
+        "returns": "{ slippage: any; onSlippageChange: Dispatch<SetStateAction<number>>; }"
       }
     },
     {
@@ -16662,7 +16765,7 @@
         "Deposit",
         "ui-transfer"
       ],
-      "searchText": "useSwapDeposit\nuseSwapDeposit(options: SwapDepositOptions): { cleanTransactionInfo: (data?: any) => void; onSwapDeposit: () => Promise<void>; swapPrice: number; markPrice: number; swapQuantity: string; swapFee: { nativeSymbol: string | undefined; feeAmount: string; feeQtys: FeeQty[]; feeDetails: { ...; }[]; }; ... 5 more ...; onSlippageChange: (value: number) => void; }",
+      "searchText": "useSwapDeposit\nuseSwapDeposit(options: SwapDepositOptions): { cleanTransactionInfo: (data?: any) => void; onSwapDeposit: () => Promise<void>; swapPrice: number; markPrice: number; swapQuantity: string; swapFee: { nativeSymbol: string | undefined; feeAmount: string; feeQtys: FeeQty[]; feeDetails: { ...; }[]; }; ... 5 more ...; onSlippageChange: Dispatch<...>; }",
       "record": {
         "name": "useSwapDeposit",
         "package": "@orderly.network/ui-transfer",
@@ -16674,7 +16777,7 @@
             "optional": false
           }
         ],
-        "returns": "{ cleanTransactionInfo: (data?: any) => void; onSwapDeposit: () => Promise<void>; swapPrice: number; markPrice: number; swapQuantity: string; swapFee: { nativeSymbol: string | undefined; feeAmount: string; feeQtys: FeeQty[]; feeDetails: { ...; }[]; }; ... 5 more ...; onSlippageChange: (value: number) => void; }"
+        "returns": "{ cleanTransactionInfo: (data?: any) => void; onSwapDeposit: () => Promise<void>; swapPrice: number; markPrice: number; swapQuantity: string; swapFee: { nativeSymbol: string | undefined; feeAmount: string; feeQtys: FeeQty[]; feeDetails: { ...; }[]; }; ... 5 more ...; onSlippageChange: Dispatch<...>; }"
       }
     },
     {
@@ -17997,13 +18100,13 @@
         "Evm",
         "wallet-connector"
       ],
-      "searchText": "useEvm\nuseEvm(): { connect: (options?: ConnectOptions | undefined) => Promise<WalletState[]>; connected: boolean; disconnect: () => Promise<WalletState[] | undefined>; connecting: boolean; wallet: WalletState | null; connectedChain: { ...; } | null; changeChain: (chain: { ...; }) => Promise<...>; }",
+      "searchText": "useEvm\nuseEvm(): { connect: (options?: EvmConnectOptions | undefined) => Promise<WalletState[]>; connected: boolean; disconnect: () => Promise<WalletState[] | undefined>; connecting: boolean; wallet: WalletState | null; connectedChain: { ...; } | null; changeChain: (chain: { ...; }) => Promise<...>; }",
       "record": {
         "name": "useEvm",
         "package": "@orderly.network/wallet-connector",
         "sourcePath": "packages/wallet-connector/src/useEvm.tsx",
         "params": [],
-        "returns": "{ connect: (options?: ConnectOptions | undefined) => Promise<WalletState[]>; connected: boolean; disconnect: () => Promise<WalletState[] | undefined>; connecting: boolean; wallet: WalletState | null; connectedChain: { ...; } | null; changeChain: (chain: { ...; }) => Promise<...>; }"
+        "returns": "{ connect: (options?: EvmConnectOptions | undefined) => Promise<WalletState[]>; connected: boolean; disconnect: () => Promise<WalletState[] | undefined>; connecting: boolean; wallet: WalletState | null; connectedChain: { ...; } | null; changeChain: (chain: { ...; }) => Promise<...>; }"
       }
     },
     {
@@ -18119,6 +18222,30 @@
         "sourcePath": "packages/wallet-connector-privy/src/providers/solana/solanaWalletProvider.tsx",
         "params": [],
         "returns": "SolanaWalletContextValue"
+      }
+    },
+    {
+      "id": "hook.useWagmiConnection",
+      "name": "useWagmiConnection",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/wallet-connector-privy",
+      "sourcePath": "packages/wallet-connector-privy/src/providers/wagmi/useWagmiConnection.ts",
+      "keywords": [
+        "useWagmiConnection",
+        "use",
+        "Wagmi",
+        "Connection",
+        "wallet-connector-privy"
+      ],
+      "searchText": "useWagmiConnection\nManages local disconnects, background cleanup, and cancellable reconnects.\nuseWagmiConnection(): { connector: Connector | undefined; address: `0x${string}` | undefined; chainId: number | undefined; connectors: readonly Connector<CreateConnectorFn>[]; isConnected: boolean; connect: (args: any) => void; disconnect: () => Promise<...>; }",
+      "record": {
+        "name": "useWagmiConnection",
+        "package": "@orderly.network/wallet-connector-privy",
+        "sourcePath": "packages/wallet-connector-privy/src/providers/wagmi/useWagmiConnection.ts",
+        "jsDoc": "Manages local disconnects, background cleanup, and cancellable reconnects.",
+        "params": [],
+        "returns": "{ connector: Connector | undefined; address: `0x${string}` | undefined; chainId: number | undefined; connectors: readonly Connector<CreateConnectorFn>[]; isConnected: boolean; connect: (args: any) => void; disconnect: () => Promise<...>; }"
       }
     },
     {
@@ -20040,12 +20167,12 @@
         "View",
         "prediction"
       ],
-      "searchText": "PredictionHoldingsMarketView\nOnly a mounted trading page supplies live valuation to account tables.\nPredictionHoldingsMarketView",
+      "searchText": "PredictionHoldingsMarketView\nSelected market context supplied by the trading page.\nPredictionHoldingsMarketView",
       "record": {
         "name": "PredictionHoldingsMarketView",
         "package": "@orderly.network/prediction",
         "sourcePath": "packages/prediction/src/prediction/prediction.types.ts",
-        "jsDoc": "Only a mounted trading page supplies live valuation to account tables.",
+        "jsDoc": "Selected market context supplied by the trading page.",
         "typeText": "PredictionHoldingsMarketView"
       }
     },
@@ -28088,7 +28215,7 @@
         "Entry",
         "ui-order-entry"
       ],
-      "searchText": "OrderEntry\nProps: slPriceError: OrderValidationResult | undefined; side: enum; type: enum; level: enum; formattedOrder: Partial<OrderlyOrder>; setOrderValue: PickFunction<(key: string, value: unknown, options?: { shouldUpdateLastChangedField?: boolean | undefined; } | undefined) => void>; manualSetOrderValue: PickFunction<(key: string, value: unknown, options?: { shouldUpdateLastChangedField?: boolean | undefined; } | undefined) => void>; setOrderValues: (values: Partial<OrderlyOrder>) => void; setOrderValuesRaw: (values: Partial<OrderlyOrder>) => void; currentLeverage: number | null; symbolLeverage: number | undefined; marginMode: enum; tpslSwitch: any; setTpslSwitch: (state: boolean) => void; symbolInfo: SymbolExt; onFocus: PickFunction<(type: InputType) => (_: FocusEvent<Element, Element>) => void>; onBlur: PickFunction<(type: InputType) => (_: FocusEvent<Element, Element>) => void>; priceInputRef: MutableRefObject<HTMLInputElement | null>; priceInputContainerRef: MutableRefObject<HTMLDivElement | null>; priceInputContainerWidth: number; triggerPriceInputRef: MutableRefObject<HTMLInputElement | null>; activatedPriceInputRef: MutableRefObject<HTMLInputElement | null>; lastQuantityInputType: MutableRefObject<InputType>; canTrade: boolean; bboStatus: enum; bboType: any; onBBOChange: (value: BBOOrderType) => void; toggleBBO: () => void; currentLtv: number; usdcBorrowLimit: number; fillMiddleValue: () => void; symbol: string; soundAlert: any; setSoundAlert: (value: boolean) => void; currentFocusInput: MutableRefObject<InputType>; walletAddress: string | undefined; isPermissionlessListing: boolean; isSymbolPostOnly: boolean; submit: (options?: SubmitOrderOptions | undefined) => Promise<{ success: boolean; data: Record<string, any>; timestamp: number; }>; reset: () => void; resetErrors: () => void; resetMetaState: () => void; maxQty: number; maxQtys: { maxBuy: number; maxSell: number; }; estLiqPrice: number | null; currentPosition: number; estLiqPriceDistance: number | null; estLeverage: number | null; estSlippage: number | null; helper: { validator: () => Promise<OrderlyOrder>; validate: (otherErrors?: OrderValidationResult | undefined) => Promise<OrderlyOrder>; getProjectedUSDCBorrow: (order: Partial<...>) => number | null; }; freeCollateral: number; metaState: { dirty: { symbol?: boolean | undefined; order_type?: boolean | undefined; margin_mode?: boolean | undefined; order_type_ext?: boolean | undefined; order_price?: boolean | undefined; ... 44 more ...; sl_order_type?: boolean | undefined; }; submitted: boolean; validated: boolean; errors: OrderValidationResult | null; }; isMutating: boolean; markPrice?: number; containerRef?: RefObject<HTMLDivElement>; disableFeatures?: (\"slippageSetting\" | \"feesInfo\")[]\nestLiqPrice — The estimated liquidation price.\ncurrentPosition — Current position quantity for the symbol (signed: positive=Long, negative=Short).\nestLiqPriceDistance — The estimated liquidation price distance.\nestLeverage — The estimated leverage after order creation.\nmetaState — Meta state including validation and submission status.\nisMutating — Indicates if a mutation (order creation) is in progress.",
+      "searchText": "OrderEntry\nProps: slPriceError: OrderValidationResult | undefined; side: enum; type: enum; level: enum; formattedOrder: Partial<OrderlyOrder>; setOrderValue: PickFunction<(key: string, value: unknown, options?: { shouldUpdateLastChangedField?: boolean | undefined; } | undefined) => void>; manualSetOrderValue: PickFunction<(key: string, value: unknown, options?: { shouldUpdateLastChangedField?: boolean | undefined; } | undefined) => void>; setOrderValues: (values: Partial<OrderlyOrder>) => void; setOrderValuesRaw: (values: Partial<OrderlyOrder>, refreshDerivedTPSL?: boolean | undefined) => void; currentLeverage: number | null; symbolLeverage: number | undefined; marginMode: enum; tpslSwitch: any; setTpslSwitch: (state: boolean) => void; symbolInfo: SymbolExt; onFocus: PickFunction<(type: InputType) => (_: FocusEvent<Element, Element>) => void>; onBlur: PickFunction<(type: InputType) => (_: FocusEvent<Element, Element>) => void>; priceInputRef: MutableRefObject<HTMLInputElement | null>; priceInputContainerRef: MutableRefObject<HTMLDivElement | null>; priceInputContainerWidth: number; triggerPriceInputRef: MutableRefObject<HTMLInputElement | null>; activatedPriceInputRef: MutableRefObject<HTMLInputElement | null>; lastQuantityInputType: MutableRefObject<InputType>; canTrade: boolean; bboStatus: enum; bboType: any; onBBOChange: (value: BBOOrderType) => void; toggleBBO: () => void; currentLtv: number; usdcBorrowLimit: number; fillMiddleValue: () => void; symbol: string; soundAlert: any; setSoundAlert: Dispatch<SetStateAction<boolean>>; currentFocusInput: MutableRefObject<InputType>; walletAddress: string | undefined; isPermissionlessListing: boolean; isSymbolPostOnly: boolean; submit: (options?: SubmitOrderOptions | undefined) => Promise<{ success: boolean; data: Record<string, any>; timestamp: number; }>; reset: () => void; resetErrors: () => void; resetMetaState: () => void; maxQty: number; maxQtys: { maxBuy: number; maxSell: number; }; estLiqPrice: number | null; currentPosition: number; estLiqPriceDistance: number | null; estLeverage: number | null; estSlippage: number | null; helper: { validator: () => Promise<OrderlyOrder>; validate: (otherErrors?: OrderValidationResult | undefined) => Promise<OrderlyOrder>; getProjectedUSDCBorrow: (order: Partial<...>) => number | null; }; freeCollateral: number; metaState: { dirty: { symbol?: boolean | undefined; order_type?: boolean | undefined; margin_mode?: boolean | undefined; order_type_ext?: boolean | undefined; order_price?: boolean | undefined; ... 44 more ...; sl_order_type?: boolean | undefined; }; submitted: boolean; validated: boolean; errors: OrderValidationResult | null; }; isMutating: boolean; markPrice?: number; containerRef?: RefObject<HTMLDivElement>; disableFeatures?: (\"slippageSetting\" | \"feesInfo\")[]\nestLiqPrice — The estimated liquidation price.\ncurrentPosition — Current position quantity for the symbol (signed: positive=Long, negative=Short).\nestLiqPriceDistance — The estimated liquidation price distance.\nestLeverage — The estimated leverage after order creation.\nmetaState — Meta state including validation and submission status.\nisMutating — Indicates if a mutation (order creation) is in progress.",
       "record": {
         "name": "OrderEntry",
         "package": "@orderly.network/ui-order-entry",
@@ -28137,7 +28264,7 @@
           },
           {
             "name": "setOrderValuesRaw",
-            "type": "(values: Partial<OrderlyOrder>) => void",
+            "type": "(values: Partial<OrderlyOrder>, refreshDerivedTPSL?: boolean | undefined) => void",
             "required": true
           },
           {
@@ -28262,7 +28389,7 @@
           },
           {
             "name": "setSoundAlert",
-            "type": "(value: boolean) => void",
+            "type": "Dispatch<SetStateAction<boolean>>",
             "required": true
           },
           {
@@ -30228,7 +30355,7 @@
         "Scaffold",
         "ui-scaffold"
       ],
-      "searchText": "MobileScaffold\nProps: topNavbarRef: RefObject<HTMLDivElement>; footerRef: RefObject<HTMLDivElement>; topNavbarHeight: number; footerHeight: number; announcementRef: RefObject<HTMLDivElement>; announcementHeight: number; restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestriction | undefined...; expand: any; setExpand: (value: boolean) => void; isMobile: boolean; sideBarExpandWidth: number; sideBarCollaspedWidth: number; hasLeftSidebar: boolean; footerProps?: FooterProps; routerAdapter?: RouterAdapter; mainNavProps?: MainNavWidgetProps; bottomNavProps?: BottomNavProps; bottomNavRef: RefObject<HTMLDivElement>; bottomNavHeight: number; leftSidebar?: ReactNode; leftSideProps?: SideBarProps; leftNavProps?: LeftNavProps; topBar?: ReactNode; bottomNav?: ReactNode; footer?: ReactNode; classNames?: { root?: string; container?: string; content?: string | undefined; body?: string | undefined; leftSidebar?: string | undefined; topNavbar?: string | undefined; footer?: string | undefined; bottomNav?: string | undefined; } | undefined\nfooterProps — custom footer props, only works on desktop\nmainNavProps — custom top nav props\nbottomNavProps — custom bottom nav component, only works on mobile\nleftSidebar — custom left sidebar component, only works on desktop\nif provided, the layout will use this component over the default sidebar component\nleftSideProps — custom left sidebar props, only works on desktop\nleftNavProps — custom left nav props, only works on mobile\ntopBar — custom top bar component\nbottomNav — custom bottom nav component, only works on mobile\nfooter — custom footer component, only works on desktop",
+      "searchText": "MobileScaffold\nProps: topNavbarRef: RefObject<HTMLDivElement>; footerRef: RefObject<HTMLDivElement>; topNavbarHeight: number; footerHeight: number; announcementRef: RefObject<HTMLDivElement>; announcementHeight: number; restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }; expand: any; setExpand: Dispatch<SetStateAction<boolean>>; isMobile: boolean; sideBarExpandWidth: number; sideBarCollaspedWidth: number; hasLeftSidebar: boolean; footerProps?: FooterProps; routerAdapter?: RouterAdapter; mainNavProps?: MainNavWidgetProps; bottomNavProps?: BottomNavProps; bottomNavRef: RefObject<HTMLDivElement>; bottomNavHeight: number; leftSidebar?: ReactNode; leftSideProps?: SideBarProps; leftNavProps?: LeftNavProps; topBar?: ReactNode; bottomNav?: ReactNode; footer?: ReactNode; classNames?: { root?: string; container?: string; content?: string | undefined; body?: string | undefined; leftSidebar?: string | undefined; topNavbar?: string | undefined; footer?: string | undefined; bottomNav?: string | undefined; } | undefined\nfooterProps — custom footer props, only works on desktop\nmainNavProps — custom top nav props\nbottomNavProps — custom bottom nav component, only works on mobile\nleftSidebar — custom left sidebar component, only works on desktop\nif provided, the layout will use this component over the default sidebar component\nleftSideProps — custom left sidebar props, only works on desktop\nleftNavProps — custom left nav props, only works on mobile\ntopBar — custom top bar component\nbottomNav — custom bottom nav component, only works on mobile\nfooter — custom footer component, only works on desktop",
       "record": {
         "name": "MobileScaffold",
         "package": "@orderly.network/ui-scaffold",
@@ -30267,7 +30394,7 @@
           },
           {
             "name": "restrictedInfo",
-            "type": "{ ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestriction | undefined...",
+            "type": "{ ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }",
             "required": true
           },
           {
@@ -30277,7 +30404,7 @@
           },
           {
             "name": "setExpand",
-            "type": "(value: boolean) => void",
+            "type": "Dispatch<SetStateAction<boolean>>",
             "required": true
           },
           {
@@ -30390,7 +30517,7 @@
         "Scaffold",
         "ui-scaffold"
       ],
-      "searchText": "DesktopScaffold\nProps: leftSidebar?: ReactNode; leftSideProps?: SideBarProps; leftNavProps?: LeftNavProps; topBar?: ReactNode; mainNavProps?: MainNavWidgetProps; bottomNav?: ReactNode; bottomNavProps?: BottomNavProps; footer?: ReactNode; footerProps?: FooterProps; routerAdapter?: RouterAdapter; classNames?: { root?: string; container?: string; content?: string | undefined; body?: string | undefined; leftSidebar?: string | undefined; topNavbar?: string | undefined; footer?: string | undefined; bottomNav?: string | undefined; } | undefined; topNavbarRef: RefObject<HTMLDivElement>; footerRef: RefObject<HTMLDivElement>; topNavbarHeight: number; footerHeight: number; announcementRef: RefObject<HTMLDivElement>; announcementHeight: number; restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestriction | undefined...; expand: any; setExpand: (value: boolean) => void; isMobile: boolean; sideBarExpandWidth: number; sideBarCollaspedWidth: number; hasLeftSidebar: boolean; bottomNavRef: RefObject<HTMLDivElement>; bottomNavHeight: number\nleftSidebar — custom left sidebar component, only works on desktop\nif provided, the layout will use this component over the default sidebar component\nleftSideProps — custom left sidebar props, only works on desktop\nleftNavProps — custom left nav props, only works on mobile\ntopBar — custom top bar component\nmainNavProps — custom top nav props\nbottomNav — custom bottom nav component, only works on mobile\nbottomNavProps — custom bottom nav component, only works on mobile\nfooter — custom footer component, only works on desktop\nfooterProps — custom footer props, only works on desktop",
+      "searchText": "DesktopScaffold\nProps: leftSidebar?: ReactNode; leftSideProps?: SideBarProps; leftNavProps?: LeftNavProps; topBar?: ReactNode; mainNavProps?: MainNavWidgetProps; bottomNav?: ReactNode; bottomNavProps?: BottomNavProps; footer?: ReactNode; footerProps?: FooterProps; routerAdapter?: RouterAdapter; classNames?: { root?: string; container?: string; content?: string | undefined; body?: string | undefined; leftSidebar?: string | undefined; topNavbar?: string | undefined; footer?: string | undefined; bottomNav?: string | undefined; } | undefined; topNavbarRef: RefObject<HTMLDivElement>; footerRef: RefObject<HTMLDivElement>; topNavbarHeight: number; footerHeight: number; announcementRef: RefObject<HTMLDivElement>; announcementHeight: number; restrictedInfo: { ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }; expand: any; setExpand: Dispatch<SetStateAction<boolean>>; isMobile: boolean; sideBarExpandWidth: number; sideBarCollaspedWidth: number; hasLeftSidebar: boolean; bottomNavRef: RefObject<HTMLDivElement>; bottomNavHeight: number\nleftSidebar — custom left sidebar component, only works on desktop\nif provided, the layout will use this component over the default sidebar component\nleftSideProps — custom left sidebar props, only works on desktop\nleftNavProps — custom left nav props, only works on mobile\ntopBar — custom top bar component\nmainNavProps — custom top nav props\nbottomNav — custom bottom nav component, only works on mobile\nbottomNavProps — custom bottom nav component, only works on mobile\nfooter — custom footer component, only works on desktop\nfooterProps — custom footer props, only works on desktop",
       "record": {
         "name": "DesktopScaffold",
         "package": "@orderly.network/ui-scaffold",
@@ -30493,7 +30620,7 @@
           },
           {
             "name": "restrictedInfo",
-            "type": "{ ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: (value: boolean | undefined) => void; predictionRegionRestriction: PredictionRegionRestriction | undefined...",
+            "type": "{ ip: string; invalidRegions: string[]; restrictedOpen: boolean; content: ReactNode | ((data: { ip: string; brokerName: string; }) => ReactNode); canUnblock: boolean; accessRestricted: any; setAccessRestricted: Dispatch<...>; predictionRegionRestriction: PredictionRegionRestriction | undefined; }",
             "required": true
           },
           {
@@ -30503,7 +30630,7 @@
           },
           {
             "name": "setExpand",
-            "type": "(value: boolean) => void",
+            "type": "Dispatch<SetStateAction<boolean>>",
             "required": true
           },
           {
@@ -33187,67 +33314,6 @@
       }
     },
     {
-      "id": "function.offsetToPrice",
-      "name": "offsetToPrice",
-      "kind": "function",
-      "category": "SDK Function",
-      "package": "@orderly.network/hooks",
-      "sourcePath": "packages/hooks/src/orderly/useTakeProfitAndStopLoss/tp_slUtils.ts",
-      "keywords": [
-        "offsetToPrice",
-        "offset",
-        "To",
-        "Price",
-        "hooks"
-      ],
-      "searchText": "offsetToPrice\noffset -> TP/SL price\nTODO: Define amount-offset sign semantics for entry-price and mark-price bases\ntogether with percentage offsets, preserving profitable SL and loss-side TP.\noffsetToPrice(inputs: { qty: number; offset: number; entryPrice: number; orderSide: OrderSide; orderType: AlgoOrderType; }): number | undefined",
-      "record": {
-        "name": "offsetToPrice",
-        "package": "@orderly.network/hooks",
-        "sourcePath": "packages/hooks/src/orderly/useTakeProfitAndStopLoss/tp_slUtils.ts",
-        "jsDoc": "offset -> TP/SL price\nTODO: Define amount-offset sign semantics for entry-price and mark-price bases\ntogether with percentage offsets, preserving profitable SL and loss-side TP.",
-        "params": [
-          {
-            "name": "inputs",
-            "type": "{ qty: number; offset: number; entryPrice: number; orderSide: OrderSide; orderType: AlgoOrderType; }",
-            "optional": false
-          }
-        ],
-        "returns": "number | undefined"
-      }
-    },
-    {
-      "id": "function.offsetPercentageToPrice",
-      "name": "offsetPercentageToPrice",
-      "kind": "function",
-      "category": "SDK Function",
-      "package": "@orderly.network/hooks",
-      "sourcePath": "packages/hooks/src/orderly/useTakeProfitAndStopLoss/tp_slUtils.ts",
-      "keywords": [
-        "offsetPercentageToPrice",
-        "offset",
-        "Percentage",
-        "To",
-        "Price",
-        "hooks"
-      ],
-      "searchText": "offsetPercentageToPrice\nTODO: Reconcile signed percentage display with entry/mark-based input conversion.\nNegative SL input currently reverses direction, but blanket abs() prevents\nprofitable SL edits relative to entry. Preserve profitable SL and loss-side TP;\ncover long/short, MARKET/LIMIT, both bases, and display-to-input round trips.\noffsetPercentageToPrice(inputs: { qty: number; percentage: number; entryPrice: number; orderSide: OrderSide; orderType: AlgoOrderType; }): number | undefined",
-      "record": {
-        "name": "offsetPercentageToPrice",
-        "package": "@orderly.network/hooks",
-        "sourcePath": "packages/hooks/src/orderly/useTakeProfitAndStopLoss/tp_slUtils.ts",
-        "jsDoc": "TODO: Reconcile signed percentage display with entry/mark-based input conversion.\nNegative SL input currently reverses direction, but blanket abs() prevents\nprofitable SL edits relative to entry. Preserve profitable SL and loss-side TP;\ncover long/short, MARKET/LIMIT, both bases, and display-to-input round trips.",
-        "params": [
-          {
-            "name": "inputs",
-            "type": "{ qty: number; percentage: number; entryPrice: number; orderSide: OrderSide; orderType: AlgoOrderType; }",
-            "optional": false
-          }
-        ],
-        "returns": "number | undefined"
-      }
-    },
-    {
       "id": "function.pnlToPrice",
       "name": "pnlToPrice",
       "kind": "function",
@@ -33291,21 +33357,21 @@
         "Pnl",
         "hooks"
       ],
-      "searchText": "priceToPnl\nTP/SL price -> pnl\npriceToPnl(inputs: { qty: number; price: number; entryPrice: number; orderSide: OrderSide; orderType: AlgoOrderType; }, options?: { symbol?: Pick<SymbolExt, \"quote_dp\"> | undefined; }): number",
+      "searchText": "priceToPnl\nCalculate PnL at the supplied TP/SL execution price.\npriceToPnl(inputs: PriceToPnlInputs, options?: PriceToPnlOptions): number",
       "record": {
         "name": "priceToPnl",
         "package": "@orderly.network/hooks",
         "sourcePath": "packages/hooks/src/orderly/useTakeProfitAndStopLoss/tp_slUtils.ts",
-        "jsDoc": "TP/SL price -> pnl",
+        "jsDoc": "Calculate PnL at the supplied TP/SL execution price.",
         "params": [
           {
             "name": "inputs",
-            "type": "{ qty: number; price: number; entryPrice: number; orderSide: OrderSide; orderType: AlgoOrderType; }",
+            "type": "PriceToPnlInputs",
             "optional": false
           },
           {
             "name": "options",
-            "type": "{ symbol?: Pick<SymbolExt, \"quote_dp\"> | undefined; }",
+            "type": "PriceToPnlOptions",
             "optional": true
           }
         ],
@@ -33725,6 +33791,46 @@
           }
         ],
         "returns": "any[]"
+      }
+    },
+    {
+      "id": "function.revalidateTPSLOrderUpdates",
+      "name": "revalidateTPSLOrderUpdates",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/hooks",
+      "sourcePath": "packages/hooks/src/services/orderCreator/tpslOrderUpdates.ts",
+      "keywords": [
+        "revalidateTPSLOrderUpdates",
+        "revalidate",
+        "TPSLOrder",
+        "Updates",
+        "hooks"
+      ],
+      "searchText": "revalidateTPSLOrderUpdates\nRecheck an existing edit against the latest order without adding new fields to it.\nrevalidateTPSLOrderUpdates(updates: AlgoOrderUpdateEntity[], latest: AlgoOrder, ancestor?: AlgoOrder | undefined): AlgoOrderUpdateEntity[]",
+      "record": {
+        "name": "revalidateTPSLOrderUpdates",
+        "package": "@orderly.network/hooks",
+        "sourcePath": "packages/hooks/src/services/orderCreator/tpslOrderUpdates.ts",
+        "jsDoc": "Recheck an existing edit against the latest order without adding new fields to it.",
+        "params": [
+          {
+            "name": "updates",
+            "type": "AlgoOrderUpdateEntity[]",
+            "optional": false
+          },
+          {
+            "name": "latest",
+            "type": "AlgoOrder",
+            "optional": false
+          },
+          {
+            "name": "ancestor",
+            "type": "AlgoOrder | undefined",
+            "optional": true
+          }
+        ],
+        "returns": "AlgoOrderUpdateEntity[]"
       }
     },
     {
@@ -37079,6 +37185,181 @@
       }
     },
     {
+      "id": "function.parseIndexPriceSymbol",
+      "name": "parseIndexPriceSymbol",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/prediction",
+      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+      "keywords": [
+        "parseIndexPriceSymbol",
+        "parse",
+        "Index",
+        "Price",
+        "Symbol",
+        "prediction"
+      ],
+      "searchText": "parseIndexPriceSymbol\nParse an underlying index symbol in either supported format into its\nbase/quote and the underlying perp market symbol (`PERP_{base}_{quote}`),\nso callers stay independent of which format the backend returns.\nparseIndexPriceSymbol(symbol?: string | null | undefined): { base: string; quote: string; perpSymbol: string; } | null",
+      "record": {
+        "name": "parseIndexPriceSymbol",
+        "package": "@orderly.network/prediction",
+        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+        "jsDoc": "Parse an underlying index symbol in either supported format into its\nbase/quote and the underlying perp market symbol (`PERP_{base}_{quote}`),\nso callers stay independent of which format the backend returns.",
+        "params": [
+          {
+            "name": "symbol",
+            "type": "string | null | undefined",
+            "optional": true
+          }
+        ],
+        "returns": "{ base: string; quote: string; perpSymbol: string; } | null"
+      }
+    },
+    {
+      "id": "function.getBinaryMarketIdentity",
+      "name": "getBinaryMarketIdentity",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/prediction",
+      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+      "keywords": [
+        "getBinaryMarketIdentity",
+        "get",
+        "Binary",
+        "Market",
+        "Identity",
+        "prediction"
+      ],
+      "searchText": "getBinaryMarketIdentity\nA market is a product family; the dated binary symbol identifies one round.\ngetBinaryMarketIdentity(row: BinaryInfoRow): { id: string; base: string; quote: string; period: string; intervalSeconds: number; indexPriceSymbol: string; } | null",
+      "record": {
+        "name": "getBinaryMarketIdentity",
+        "package": "@orderly.network/prediction",
+        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+        "jsDoc": "A market is a product family; the dated binary symbol identifies one round.",
+        "params": [
+          {
+            "name": "row",
+            "type": "BinaryInfoRow",
+            "optional": false
+          }
+        ],
+        "returns": "{ id: string; base: string; quote: string; period: string; intervalSeconds: number; indexPriceSymbol: string; } | null"
+      }
+    },
+    {
+      "id": "function.selectBinaryRoundFallback",
+      "name": "selectBinaryRoundFallback",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/prediction",
+      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+      "keywords": [
+        "selectBinaryRoundFallback",
+        "select",
+        "Binary",
+        "Round",
+        "Fallback",
+        "prediction"
+      ],
+      "searchText": "selectBinaryRoundFallback\nSelect a real same-market fallback without treating inactive future rows as history.\nselectBinaryRoundFallback(rows: BinaryInfoRow[], marketId: string | undefined, now: number): BinaryInfoRow | undefined",
+      "record": {
+        "name": "selectBinaryRoundFallback",
+        "package": "@orderly.network/prediction",
+        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+        "jsDoc": "Select a real same-market fallback without treating inactive future rows as history.",
+        "params": [
+          {
+            "name": "rows",
+            "type": "BinaryInfoRow[]",
+            "optional": false
+          },
+          {
+            "name": "marketId",
+            "type": "string | undefined",
+            "optional": false
+          },
+          {
+            "name": "now",
+            "type": "number",
+            "optional": false
+          }
+        ],
+        "returns": "BinaryInfoRow | undefined"
+      }
+    },
+    {
+      "id": "function.deriveBinaryMarkets",
+      "name": "deriveBinaryMarkets",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/prediction",
+      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+      "keywords": [
+        "deriveBinaryMarkets",
+        "derive",
+        "Binary",
+        "Markets",
+        "prediction"
+      ],
+      "searchText": "deriveBinaryMarkets\nMarkets stay visible while the snapshot still carries any of their rounds —\nincluding fully expired or delisted history, which remains browsable via\n`currentRow` until the backend drops it from the recent-rows cache. Only\nmarkets with a live (`hasLiveRow`) round are tradable.\nderiveBinaryMarkets(rows: BinaryInfoRow[], now: number): PredictionMarket[]",
+      "record": {
+        "name": "deriveBinaryMarkets",
+        "package": "@orderly.network/prediction",
+        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+        "jsDoc": "Markets stay visible while the snapshot still carries any of their rounds —\nincluding fully expired or delisted history, which remains browsable via\n`currentRow` until the backend drops it from the recent-rows cache. Only\nmarkets with a live (`hasLiveRow`) round are tradable.",
+        "params": [
+          {
+            "name": "rows",
+            "type": "BinaryInfoRow[]",
+            "optional": false
+          },
+          {
+            "name": "now",
+            "type": "number",
+            "optional": false
+          }
+        ],
+        "returns": "PredictionMarket[]"
+      }
+    },
+    {
+      "id": "function.resolveIndexPriceSourceSymbol",
+      "name": "resolveIndexPriceSourceSymbol",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/prediction",
+      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+      "keywords": [
+        "resolveIndexPriceSourceSymbol",
+        "resolve",
+        "Index",
+        "Price",
+        "Source",
+        "Symbol",
+        "prediction"
+      ],
+      "searchText": "resolveIndexPriceSourceSymbol\nIndex symbol the round chart reads prices from (REST history and the\n`{symbol}@indexprice` WS topic): the Predict Index S0/S1 are captured from\n(`settlement_index_symbol`, e.g. `SPOT_BTCTWAP60S_USDC`), falling back to\nthe underlying index while the field is missing during rollout.\nresolveIndexPriceSourceSymbol(row: Pick<BinaryInfoRow, \"index_price_symbol\" | \"settlement_index_symbol\"> | undefined, fallbackIndexSymbol?: string | undefined): string",
+      "record": {
+        "name": "resolveIndexPriceSourceSymbol",
+        "package": "@orderly.network/prediction",
+        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
+        "jsDoc": "Index symbol the round chart reads prices from (REST history and the\n`{symbol}@indexprice` WS topic): the Predict Index S0/S1 are captured from\n(`settlement_index_symbol`, e.g. `SPOT_BTCTWAP60S_USDC`), falling back to\nthe underlying index while the field is missing during rollout.",
+        "params": [
+          {
+            "name": "row",
+            "type": "Pick<BinaryInfoRow, \"index_price_symbol\" | \"settlement_index_symbol\"> | undefined",
+            "optional": false
+          },
+          {
+            "name": "fallbackIndexSymbol",
+            "type": "string | undefined",
+            "optional": true
+          }
+        ],
+        "returns": "string"
+      }
+    },
+    {
       "id": "function.toIntlLocale",
       "name": "toIntlLocale",
       "kind": "function",
@@ -38182,113 +38463,6 @@
       }
     },
     {
-      "id": "function.getBinaryMarketIdentity",
-      "name": "getBinaryMarketIdentity",
-      "kind": "function",
-      "category": "SDK Function",
-      "package": "@orderly.network/prediction",
-      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
-      "keywords": [
-        "getBinaryMarketIdentity",
-        "get",
-        "Binary",
-        "Market",
-        "Identity",
-        "prediction"
-      ],
-      "searchText": "getBinaryMarketIdentity\nA market is a product family; the dated binary symbol identifies one round.\ngetBinaryMarketIdentity(row: BinaryInfoRow): { id: string; base: string; quote: string; period: string; intervalSeconds: number; indexPriceSymbol: string; } | null",
-      "record": {
-        "name": "getBinaryMarketIdentity",
-        "package": "@orderly.network/prediction",
-        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
-        "jsDoc": "A market is a product family; the dated binary symbol identifies one round.",
-        "params": [
-          {
-            "name": "row",
-            "type": "BinaryInfoRow",
-            "optional": false
-          }
-        ],
-        "returns": "{ id: string; base: string; quote: string; period: string; intervalSeconds: number; indexPriceSymbol: string; } | null"
-      }
-    },
-    {
-      "id": "function.selectBinaryRoundFallback",
-      "name": "selectBinaryRoundFallback",
-      "kind": "function",
-      "category": "SDK Function",
-      "package": "@orderly.network/prediction",
-      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
-      "keywords": [
-        "selectBinaryRoundFallback",
-        "select",
-        "Binary",
-        "Round",
-        "Fallback",
-        "prediction"
-      ],
-      "searchText": "selectBinaryRoundFallback\nSelect a real same-market fallback without treating inactive future rows as history.\nselectBinaryRoundFallback(rows: BinaryInfoRow[], marketId: string | undefined, now: number): BinaryInfoRow | undefined",
-      "record": {
-        "name": "selectBinaryRoundFallback",
-        "package": "@orderly.network/prediction",
-        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
-        "jsDoc": "Select a real same-market fallback without treating inactive future rows as history.",
-        "params": [
-          {
-            "name": "rows",
-            "type": "BinaryInfoRow[]",
-            "optional": false
-          },
-          {
-            "name": "marketId",
-            "type": "string | undefined",
-            "optional": false
-          },
-          {
-            "name": "now",
-            "type": "number",
-            "optional": false
-          }
-        ],
-        "returns": "BinaryInfoRow | undefined"
-      }
-    },
-    {
-      "id": "function.deriveBinaryMarkets",
-      "name": "deriveBinaryMarkets",
-      "kind": "function",
-      "category": "SDK Function",
-      "package": "@orderly.network/prediction",
-      "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
-      "keywords": [
-        "deriveBinaryMarkets",
-        "derive",
-        "Binary",
-        "Markets",
-        "prediction"
-      ],
-      "searchText": "deriveBinaryMarkets\nMarkets stay visible while the snapshot still carries any of their rounds —\nincluding fully expired or delisted history, which remains browsable via\n`currentRow` until the backend drops it from the recent-rows cache. Only\nmarkets with a live (`hasLiveRow`) round are tradable.\nderiveBinaryMarkets(rows: BinaryInfoRow[], now: number): PredictionMarket[]",
-      "record": {
-        "name": "deriveBinaryMarkets",
-        "package": "@orderly.network/prediction",
-        "sourcePath": "packages/prediction/src/prediction/binary/binaryMarkets.ts",
-        "jsDoc": "Markets stay visible while the snapshot still carries any of their rounds —\nincluding fully expired or delisted history, which remains browsable via\n`currentRow` until the backend drops it from the recent-rows cache. Only\nmarkets with a live (`hasLiveRow`) round are tradable.",
-        "params": [
-          {
-            "name": "rows",
-            "type": "BinaryInfoRow[]",
-            "optional": false
-          },
-          {
-            "name": "now",
-            "type": "number",
-            "optional": false
-          }
-        ],
-        "returns": "PredictionMarket[]"
-      }
-    },
-    {
       "id": "function.matchesPredictionUnderlying",
       "name": "matchesPredictionUnderlying",
       "kind": "function",
@@ -38302,12 +38476,12 @@
         "Underlying",
         "prediction"
       ],
-      "searchText": "matchesPredictionUnderlying\nMatch every Binary period and round for the underlying Perp market.\nmatchesPredictionUnderlying(predictionSymbol: string | undefined, underlyingPerpSymbol: string | undefined): boolean",
+      "searchText": "matchesPredictionUnderlying\nMatch every Binary period and round for the underlying market. Accepts the\nunderlying index in either format (`PERP_BTC_USDC` or `SPOT_BTCTWAP60S_USDC`).\nmatchesPredictionUnderlying(predictionSymbol: string | undefined, underlyingIndexSymbol: string | undefined): boolean",
       "record": {
         "name": "matchesPredictionUnderlying",
         "package": "@orderly.network/prediction",
         "sourcePath": "packages/prediction/src/prediction/binary/productScope.ts",
-        "jsDoc": "Match every Binary period and round for the underlying Perp market.",
+        "jsDoc": "Match every Binary period and round for the underlying market. Accepts the\nunderlying index in either format (`PERP_BTC_USDC` or `SPOT_BTCTWAP60S_USDC`).",
         "params": [
           {
             "name": "predictionSymbol",
@@ -38315,7 +38489,7 @@
             "optional": false
           },
           {
-            "name": "underlyingPerpSymbol",
+            "name": "underlyingIndexSymbol",
             "type": "string | undefined",
             "optional": false
           }
@@ -38749,6 +38923,36 @@
           {
             "name": "onPrice",
             "type": "(price: number) => void",
+            "optional": false
+          }
+        ],
+        "returns": "() => void"
+      }
+    },
+    {
+      "id": "function.subscribeBinaryWake",
+      "name": "subscribeBinaryWake",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/prediction",
+      "sourcePath": "packages/prediction/src/prediction/binary/binaryRoundClock.ts",
+      "keywords": [
+        "subscribeBinaryWake",
+        "subscribe",
+        "Binary",
+        "Wake",
+        "prediction"
+      ],
+      "searchText": "subscribeBinaryWake\nListen for focus and visibility changes that leave the page visible.\nsubscribeBinaryWake(listener: () => void): () => void",
+      "record": {
+        "name": "subscribeBinaryWake",
+        "package": "@orderly.network/prediction",
+        "sourcePath": "packages/prediction/src/prediction/binary/binaryRoundClock.ts",
+        "jsDoc": "Listen for focus and visibility changes that leave the page visible.",
+        "params": [
+          {
+            "name": "listener",
+            "type": "() => void",
             "optional": false
           }
         ],
@@ -39807,7 +40011,7 @@
         "Rows",
         "prediction"
       ],
-      "searchText": "buildHoldingsPositionRows\nShared per-position view model for the desktop table and the mobile\ncards: keeps the Decimal valuation and the collateral-snapshot walk out\nof the per-row render path (both used to recompute these every second).\nbuildHoldingsPositionRows(state: PredictionAccountPanelState, matches: (position: { outcome: string; side?: string | undefined; status?: string | undefined; timestamp?: number | undefined; }) => boolean, getPositionState?: ((position: PredictionPosition) => PredictionAccountPanelState) | undefined): HoldingsPositionRow[]",
+      "searchText": "buildHoldingsPositionRows\nShared per-position view model for the desktop table and the mobile\ncards: keeps the Decimal valuation and the collateral-snapshot walk out\nof the per-row render path (both used to recompute these every second).\nbuildHoldingsPositionRows(state: PredictionAccountPanelState, matches: (position: { outcome: string; side?: string | undefined; status?: string | undefined; timestamp?: number | undefined; }) => boolean, getPositionState?: ((position: PredictionPosition) => PredictionAccountPanelState) | undefined, markPrices?: Readonly<Record<string, number>> | undefined): HoldingsPositionRow[]",
       "record": {
         "name": "buildHoldingsPositionRows",
         "package": "@orderly.network/prediction",
@@ -39827,6 +40031,11 @@
           {
             "name": "getPositionState",
             "type": "((position: PredictionPosition) => PredictionAccountPanelState) | undefined",
+            "optional": true
+          },
+          {
+            "name": "markPrices",
+            "type": "Readonly<Record<string, number>> | undefined",
             "optional": true
           }
         ],
@@ -43295,12 +43504,12 @@
         "Cards",
         "ui-notification"
       ],
-      "searchText": "mergeAnnouncementCards\nCombines ordinary and maintenance cards, deduplicates by ID and sorts newest first.\nmergeAnnouncementCards(announcements: AnnouncementSummary[], maintenance: AnnouncementSummary[], now: number): AnnouncementSummary[]\n- Ordinary card summaries.\n- Maintenance summaries, exempt from card deadline expiry.\n- Current timestamp in milliseconds.",
+      "searchText": "mergeAnnouncementCards\nCombines ordinary and maintenance cards, deduplicates by ID and sorts by descending update time.\nmergeAnnouncementCards(announcements: AnnouncementSummary[], maintenance: AnnouncementSummary[], now: number): AnnouncementSummary[]\n- Ordinary card summaries.\n- Maintenance summaries, exempt from card deadline expiry.\n- Current timestamp in milliseconds.",
       "record": {
         "name": "mergeAnnouncementCards",
         "package": "@orderly.network/ui-notification",
         "sourcePath": "packages/ui-notification/src/hooks/useAnnouncementCardState.ts",
-        "jsDoc": "Combines ordinary and maintenance cards, deduplicates by ID and sorts newest first.",
+        "jsDoc": "Combines ordinary and maintenance cards, deduplicates by ID and sorts by descending update time.",
         "params": [
           {
             "name": "announcements",
@@ -43752,6 +43961,52 @@
           }
         ],
         "returns": "boolean"
+      }
+    },
+    {
+      "id": "function.getTPSLPriceSyncChanges",
+      "name": "getTPSLPriceSyncChanges",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/ui-tpsl",
+      "sourcePath": "packages/ui-tpsl/src/positionTPSL/tpslOrderSync.ts",
+      "keywords": [
+        "getTPSLPriceSyncChanges",
+        "get",
+        "TPSLPrice",
+        "Sync",
+        "Changes",
+        "ui-tpsl"
+      ],
+      "searchText": "getTPSLPriceSyncChanges\nKeep a local price draft when the same field changes in the order stream.\ngetTPSLPriceSyncChanges(previous: T, next: T, draft?: Partial<Record<keyof TPSLEditableOrderValues, string | number>>, lockedTriggers?: Partial<Record<TPSLLeg, string | number>>): Partial<T>",
+      "record": {
+        "name": "getTPSLPriceSyncChanges",
+        "package": "@orderly.network/ui-tpsl",
+        "sourcePath": "packages/ui-tpsl/src/positionTPSL/tpslOrderSync.ts",
+        "jsDoc": "Keep a local price draft when the same field changes in the order stream.",
+        "params": [
+          {
+            "name": "previous",
+            "type": "T",
+            "optional": false
+          },
+          {
+            "name": "next",
+            "type": "T",
+            "optional": false
+          },
+          {
+            "name": "draft",
+            "type": "Partial<Record<keyof TPSLEditableOrderValues, string | number>>",
+            "optional": true
+          },
+          {
+            "name": "lockedTriggers",
+            "type": "Partial<Record<TPSLLeg, string | number>>",
+            "optional": true
+          }
+        ],
+        "returns": "Partial<T>"
       }
     },
     {
@@ -44411,6 +44666,41 @@
       }
     },
     {
+      "id": "function.isTPSLTriggerLocked",
+      "name": "isTPSLTriggerLocked",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/utils",
+      "sourcePath": "packages/utils/src/tpsl.ts",
+      "keywords": [
+        "isTPSLTriggerLocked",
+        "is",
+        "TPSLTrigger",
+        "Locked",
+        "utils"
+      ],
+      "searchText": "isTPSLTriggerLocked\nA triggered TP/SL parent locks both legs. A leaf trigger locks only that leaf.\nisTPSLTriggerLocked(parent?: TPSLOrderState | undefined, child?: TPSLOrderState | undefined): boolean",
+      "record": {
+        "name": "isTPSLTriggerLocked",
+        "package": "@orderly.network/utils",
+        "sourcePath": "packages/utils/src/tpsl.ts",
+        "jsDoc": "A triggered TP/SL parent locks both legs. A leaf trigger locks only that leaf.",
+        "params": [
+          {
+            "name": "parent",
+            "type": "TPSLOrderState | undefined",
+            "optional": true
+          },
+          {
+            "name": "child",
+            "type": "TPSLOrderState | undefined",
+            "optional": true
+          }
+        ],
+        "returns": "boolean"
+      }
+    },
+    {
       "id": "function.isTPSLActivationAllowed",
       "name": "isTPSLActivationAllowed",
       "kind": "function",
@@ -44775,6 +45065,115 @@
           }
         ],
         "returns": "Promise<VaultOverallInfoResponse>"
+      }
+    },
+    {
+      "id": "function.withBinanceConnectChain",
+      "name": "withBinanceConnectChain",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/wallet-connector",
+      "sourcePath": "packages/wallet-connector/src/binanceConnectChain.ts",
+      "keywords": [
+        "withBinanceConnectChain",
+        "with",
+        "Binance",
+        "Connect",
+        "Chain",
+        "wallet-connector"
+      ],
+      "searchText": "withBinanceConnectChain\nWrap Binance's interface to prioritize the requested initial provider chain.\nwithBinanceConnectChain(walletModule: WalletModule, chainId?: string | number | (() => ConnectChainId) | undefined): WalletModule",
+      "record": {
+        "name": "withBinanceConnectChain",
+        "package": "@orderly.network/wallet-connector",
+        "sourcePath": "packages/wallet-connector/src/binanceConnectChain.ts",
+        "jsDoc": "Wrap Binance's interface to prioritize the requested initial provider chain.",
+        "params": [
+          {
+            "name": "walletModule",
+            "type": "WalletModule",
+            "optional": false
+          },
+          {
+            "name": "chainId",
+            "type": "string | number | (() => ConnectChainId) | undefined",
+            "optional": true
+          }
+        ],
+        "returns": "WalletModule"
+      }
+    },
+    {
+      "id": "function.initWithBinanceConnectChain",
+      "name": "initWithBinanceConnectChain",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/wallet-connector",
+      "sourcePath": "packages/wallet-connector/src/binanceConnectChain.ts",
+      "keywords": [
+        "initWithBinanceConnectChain",
+        "init",
+        "With",
+        "Binance",
+        "Connect",
+        "Chain",
+        "wallet-connector"
+      ],
+      "searchText": "initWithBinanceConnectChain\nWrap the initializers, since Onboard creates wallet modules on first connect.\ninitWithBinanceConnectChain(options: InitOptions, initialize: (options: InitOptions) => { connectWallet: (options?: ConnectOptions | ConnectOptionsString | undefined) => Promise<WalletState[]>; disconnectWallet: (options: DisconnectOptions) => Promise<...>; setChain: (options: { ...; }) => Promise<...>; state: { ...; }; }): { connectWallet: (options?: ConnectOptions | ConnectOptionsString | undefined) => Promise<WalletState[]>; disconnectWallet: (options: DisconnectOptions) => Promise<...>; setChain: (options: { ...; }) => Promise<...>; state: { ...; }; }",
+      "record": {
+        "name": "initWithBinanceConnectChain",
+        "package": "@orderly.network/wallet-connector",
+        "sourcePath": "packages/wallet-connector/src/binanceConnectChain.ts",
+        "jsDoc": "Wrap the initializers, since Onboard creates wallet modules on first connect.",
+        "params": [
+          {
+            "name": "options",
+            "type": "InitOptions",
+            "optional": false
+          },
+          {
+            "name": "initialize",
+            "type": "(options: InitOptions) => { connectWallet: (options?: ConnectOptions | ConnectOptionsString | undefined) => Promise<WalletState[]>; disconnectWallet: (options: DisconnectOptions) => Promise<...>; setChain: (options: { ...; }) => Promise<...>; state: { ...; }; }",
+            "optional": false
+          }
+        ],
+        "returns": "{ connectWallet: (options?: ConnectOptions | ConnectOptionsString | undefined) => Promise<WalletState[]>; disconnectWallet: (options: DisconnectOptions) => Promise<...>; setChain: (options: { ...; }) => Promise<...>; state: { ...; }; }"
+      }
+    },
+    {
+      "id": "function.setBinanceConnectChain",
+      "name": "setBinanceConnectChain",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/wallet-connector",
+      "sourcePath": "packages/wallet-connector/src/binanceConnectChain.ts",
+      "keywords": [
+        "setBinanceConnectChain",
+        "set",
+        "Binance",
+        "Connect",
+        "Chain",
+        "wallet-connector"
+      ],
+      "searchText": "setBinanceConnectChain\nReturn a stable reader so existing modules do not need to be registered again.\nsetBinanceConnectChain(onboard: { connectWallet: (options?: ConnectOptions | ConnectOptionsString | undefined) => Promise<WalletState[]>; disconnectWallet: (options: DisconnectOptions) => Promise<...>; setChain: (options: { ...; }) => Promise<...>; state: { ...; }; } | undefined, chainId: ConnectChainId): (() => ConnectChainId) | undefined",
+      "record": {
+        "name": "setBinanceConnectChain",
+        "package": "@orderly.network/wallet-connector",
+        "sourcePath": "packages/wallet-connector/src/binanceConnectChain.ts",
+        "jsDoc": "Return a stable reader so existing modules do not need to be registered again.",
+        "params": [
+          {
+            "name": "onboard",
+            "type": "{ connectWallet: (options?: ConnectOptions | ConnectOptionsString | undefined) => Promise<WalletState[]>; disconnectWallet: (options: DisconnectOptions) => Promise<...>; setChain: (options: { ...; }) => Promise<...>; state: { ...; }; } | undefined",
+            "optional": false
+          },
+          {
+            "name": "chainId",
+            "type": "ConnectChainId",
+            "optional": false
+          }
+        ],
+        "returns": "(() => ConnectChainId) | undefined"
       }
     },
     {

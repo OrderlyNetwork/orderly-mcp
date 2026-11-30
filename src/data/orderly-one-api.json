@@ -571,12 +571,27 @@
             {
               "code": 200,
               "description": "Custom domain set successfully",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    },\n    \"claim\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Custom-domain claim state after the change\"\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
             },
             {
               "code": 400,
               "description": "Invalid domain format",
               "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Response message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ],\n  \"description\": \"Message response\"\n}"
+            },
+            {
+              "code": 403,
+              "description": "User is not authorized to modify this DEX",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Unauthorized error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+            },
+            {
+              "code": 404,
+              "description": "DEX not found",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Not found error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+            },
+            {
+              "code": 409,
+              "description": "Domain already claimed by another DEX",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Conflict error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ]\n}"
             },
             {
               "code": 429,
@@ -601,7 +616,7 @@
           "agentAccess": "allowed",
           "method": "DELETE",
           "summary": "Remove custom domain",
-          "description": "Remove the custom domain from a DEX",
+          "description": "Remove the custom domain from a DEX. Optionally pass {\"domain\":\"...\"} to retire a specific active/releasing claim (for example a stale old domain left by a failed replacement) or to cancel a specific pending claim.",
           "operationId": "delete__api_dex__id__custom_domain",
           "tags": [
             "DEX"
@@ -621,7 +636,7 @@
             {
               "code": 200,
               "description": "Custom domain removed successfully",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    },\n    \"claim\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Custom-domain claim state after the change\"\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
             },
             {
               "code": 400,
@@ -639,12 +654,87 @@
               "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Not found error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
             },
             {
+              "code": 409,
+              "description": "Domain state changed while removing it",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Conflict error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ]\n}"
+            },
+            {
               "code": 500,
               "description": "Server error",
               "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+            },
+            {
+              "code": 503,
+              "description": "Hosting cleanup temporarily unavailable",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error category\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Retryable error details\"\n    },\n    \"retryAfter\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Seconds until the request should be retried\"\n    }\n  },\n  \"required\": [\n    \"error\",\n    \"message\",\n    \"retryAfter\"\n  ],\n  \"description\": \"Retryable error response\"\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/custom-domain';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'DELETE',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
+        },
+        {
+          "path": "/api/dex/{id}/custom-domain/verify",
+          "agentAccess": "allowed",
+          "method": "POST",
+          "summary": "Verify custom domain ownership",
+          "description": "Checks the TXT ownership challenge of the pending domain claim and activates the domain when it matches",
+          "operationId": "post__api_dex__id__custom_domain_verify",
+          "tags": [
+            "DEX"
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "type": "string",
+              "required": true,
+              "description": "DEX ID",
+              "example": "cm3abc123def456"
+            }
+          ],
+          "requestBody": null,
+          "responses": [
+            {
+              "code": 200,
+              "description": "Domain verified and activated",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    },\n    \"claim\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Custom-domain claim state after the change\"\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
+            },
+            {
+              "code": 400,
+              "description": "Challenge missing, mismatched, or expired",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Response message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ],\n  \"description\": \"Message response\"\n}"
+            },
+            {
+              "code": 403,
+              "description": "User is not authorized to modify this DEX",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Unauthorized error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+            },
+            {
+              "code": 404,
+              "description": "DEX not found",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Not found error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+            },
+            {
+              "code": 409,
+              "description": "Domain was activated for another DEX first",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Conflict error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ]\n}"
+            },
+            {
+              "code": 429,
+              "description": "Rate limited",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error category\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Retryable error details\"\n    },\n    \"retryAfter\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Seconds until the request should be retried\"\n    }\n  },\n  \"required\": [\n    \"error\",\n    \"message\",\n    \"retryAfter\"\n  ],\n  \"description\": \"Retryable error response\"\n}"
+            },
+            {
+              "code": 500,
+              "description": "Server error",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+            },
+            {
+              "code": 503,
+              "description": "DNS or hosting temporarily unavailable",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error category\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Retryable error details\"\n    },\n    \"retryAfter\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Seconds until the request should be retried\"\n    }\n  },\n  \"required\": [\n    \"error\",\n    \"message\",\n    \"retryAfter\"\n  ],\n  \"description\": \"Retryable error response\"\n}"
+            }
+          ],
+          "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/custom-domain/verify';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
         },
         {
           "path": "/api/dex/{id}/domain-status",
@@ -671,7 +761,7 @@
             {
               "code": 200,
               "description": "Domain status retrieved successfully",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"domain\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"The configured custom domain, if any\"\n    },\n    \"dns\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"ok\",\n            \"missing\",\n            \"wrong-target\",\n            \"unavailable\"\n          ]\n        },\n        \"cname\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"addresses\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"expectedTarget\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"cname\",\n        \"addresses\",\n        \"expectedTarget\"\n      ]\n    },\n    \"hosting\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"sslStatus\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"sslStatus\"\n      ]\n    }\n  },\n  \"required\": [\n    \"domain\",\n    \"dns\",\n    \"hosting\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"domain\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"The configured custom domain, if any\"\n    },\n    \"dns\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"ok\",\n            \"missing\",\n            \"wrong-target\",\n            \"unavailable\"\n          ]\n        },\n        \"cname\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"addresses\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"nameservers\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"expectedTarget\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"cname\",\n        \"addresses\",\n        \"nameservers\",\n        \"expectedTarget\"\n      ]\n    },\n    \"hosting\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"sslStatus\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"sslMethod\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"verificationErrors\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"ownershipVerification\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"type\": {\n                \"type\": \"string\"\n              },\n              \"name\": {\n                \"type\": \"string\"\n              },\n              \"value\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"type\",\n              \"name\",\n              \"value\"\n            ]\n          }\n        },\n        \"sslValidationRecords\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"type\": {\n                \"type\": \"string\"\n              },\n              \"name\": {\n                \"type\": \"string\"\n              },\n              \"value\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"type\",\n              \"name\",\n              \"value\"\n            ]\n          }\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"sslStatus\",\n        \"sslMethod\",\n        \"verificationErrors\",\n        \"ownershipVerification\",\n        \"sslValidationRecords\"\n      ]\n    },\n    \"binding\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Domain claim lifecycle state, if any\"\n    },\n    \"releasing\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"$ref\": \"#/components/schemas/CustomDomainClaim\"\n      },\n      \"description\": \"Claims stuck in releasing that can be retried\"\n    }\n  },\n  \"required\": [\n    \"domain\",\n    \"dns\",\n    \"hosting\",\n    \"binding\",\n    \"releasing\"\n  ]\n}"
             },
             {
               "code": 403,
@@ -902,6 +992,96 @@
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/plugins';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
+        },
+        {
+          "path": "/api/dex/{id}/plugin-updates",
+          "agentAccess": "allowed",
+          "method": "GET",
+          "summary": "List installed plugins with a newer marketplace version",
+          "description": "",
+          "operationId": "get__api_dex__id__plugin_updates",
+          "tags": [
+            "DEX plugins"
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "type": "string",
+              "required": true,
+              "description": "DEX ID",
+              "example": "cm3abc123def456"
+            }
+          ],
+          "requestBody": null,
+          "responses": [
+            {
+              "code": 200,
+              "description": "Pending plugin updates",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"updates\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"currentVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"latestVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"configCompatible\": {\n            \"type\": \"boolean\"\n          },\n          \"isOfficial\": {\n            \"type\": \"boolean\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"name\",\n          \"currentVersion\",\n          \"latestVersion\",\n          \"configCompatible\",\n          \"isOfficial\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"updates\"\n  ]\n}"
+            },
+            {
+              "code": 403,
+              "description": "Not authorized",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+            },
+            {
+              "code": 404,
+              "description": "DEX not found",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+            }
+          ],
+          "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/plugin-updates';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
+        },
+        {
+          "path": "/api/dex/{id}/plugin-updates",
+          "agentAccess": "allowed",
+          "method": "POST",
+          "summary": "Update installed plugins to their latest marketplace versions",
+          "description": "",
+          "operationId": "post__api_dex__id__plugin_updates",
+          "tags": [
+            "DEX plugins"
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "type": "string",
+              "required": true,
+              "description": "DEX ID",
+              "example": "cm3abc123def456"
+            }
+          ],
+          "requestBody": {
+            "description": "",
+            "contentType": "application/json",
+            "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"pluginIds\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\",\n        \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n      },\n      \"maxItems\": 10\n    }\n  }\n}",
+            "required": false
+          },
+          "responses": [
+            {
+              "code": 200,
+              "description": "Update outcomes",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"updated\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"fromVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"toVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"fromVersion\",\n          \"toVersion\"\n        ]\n      }\n    },\n    \"needsConfig\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"version\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"error\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"version\",\n          \"error\"\n        ]\n      }\n    },\n    \"failed\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"version\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"error\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"version\",\n          \"error\"\n        ]\n      }\n    },\n    \"repositoryWarning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"updated\",\n    \"needsConfig\",\n    \"failed\"\n  ]\n}"
+            },
+            {
+              "code": 400,
+              "description": "Invalid update request",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+            },
+            {
+              "code": 403,
+              "description": "Not authorized",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+            },
+            {
+              "code": 404,
+              "description": "DEX not found",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+            }
+          ],
+          "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/plugin-updates';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
         },
         {
           "path": "/api/dex/{id}/plugins/{pluginId}",
@@ -3766,12 +3946,27 @@
         {
           "code": 200,
           "description": "Custom domain set successfully",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    },\n    \"claim\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Custom-domain claim state after the change\"\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
         },
         {
           "code": 400,
           "description": "Invalid domain format",
           "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Response message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ],\n  \"description\": \"Message response\"\n}"
+        },
+        {
+          "code": 403,
+          "description": "User is not authorized to modify this DEX",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Unauthorized error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+        },
+        {
+          "code": 404,
+          "description": "DEX not found",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Not found error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+        },
+        {
+          "code": 409,
+          "description": "Domain already claimed by another DEX",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Conflict error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ]\n}"
         },
         {
           "code": 429,
@@ -3796,7 +3991,7 @@
       "agentAccess": "allowed",
       "method": "DELETE",
       "summary": "Remove custom domain",
-      "description": "Remove the custom domain from a DEX",
+      "description": "Remove the custom domain from a DEX. Optionally pass {\"domain\":\"...\"} to retire a specific active/releasing claim (for example a stale old domain left by a failed replacement) or to cancel a specific pending claim.",
       "operationId": "delete__api_dex__id__custom_domain",
       "tags": [
         "DEX"
@@ -3816,7 +4011,7 @@
         {
           "code": 200,
           "description": "Custom domain removed successfully",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    },\n    \"claim\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Custom-domain claim state after the change\"\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
         },
         {
           "code": 400,
@@ -3834,12 +4029,87 @@
           "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Not found error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
         },
         {
+          "code": 409,
+          "description": "Domain state changed while removing it",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Conflict error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ]\n}"
+        },
+        {
           "code": 500,
           "description": "Server error",
           "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+        },
+        {
+          "code": 503,
+          "description": "Hosting cleanup temporarily unavailable",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error category\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Retryable error details\"\n    },\n    \"retryAfter\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Seconds until the request should be retried\"\n    }\n  },\n  \"required\": [\n    \"error\",\n    \"message\",\n    \"retryAfter\"\n  ],\n  \"description\": \"Retryable error response\"\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/custom-domain';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'DELETE',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/api/dex/{id}/custom-domain/verify",
+      "agentAccess": "allowed",
+      "method": "POST",
+      "summary": "Verify custom domain ownership",
+      "description": "Checks the TXT ownership challenge of the pending domain claim and activates the domain when it matches",
+      "operationId": "post__api_dex__id__custom_domain_verify",
+      "tags": [
+        "DEX"
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "DEX ID",
+          "example": "cm3abc123def456"
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "code": 200,
+          "description": "Domain verified and activated",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"dex\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"DEX ID\"\n        },\n        \"userId\": {\n          \"type\": \"string\",\n          \"description\": \"User ID\"\n        },\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Broker ID\"\n        },\n        \"brokerName\": {\n          \"type\": \"string\",\n          \"description\": \"Display name of the DEX\"\n        },\n        \"repoUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"GitHub repository URL\"\n        },\n        \"customDomain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Custom domain for the DEX\"\n        },\n        \"description\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"DEX description\"\n        },\n        \"banner\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Banner image URL\"\n        },\n        \"logo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Logo image URL\"\n        },\n        \"primaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Primary logo asset URL\"\n        },\n        \"secondaryLogo\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Secondary logo asset URL\"\n        },\n        \"favicon\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Favicon URL\"\n        },\n        \"tokenAddress\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token contract address\"\n        },\n        \"tokenChain\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Token blockchain network\"\n        },\n        \"telegramLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Telegram group link\"\n        },\n        \"discordLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Discord invite link\"\n        },\n        \"xLink\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"X (Twitter) profile link\"\n        },\n        \"websiteUrl\": {\n          \"type\": \"string\",\n          \"nullable\": true,\n          \"description\": \"Official website URL\"\n        },\n        \"isGraduated\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether the DEX has graduated from demo\"\n        },\n        \"integrationType\": {\n          \"type\": \"string\",\n          \"description\": \"Integration type: 'low_code' for hosted DEX, 'custom' for custom SDK/API integration\"\n        },\n        \"showOnBoard\": {\n          \"type\": \"boolean\",\n          \"description\": \"Whether to expose DEX identity on the public leaderboard\"\n        },\n        \"createdAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Creation timestamp\"\n        },\n        \"updatedAt\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\",\n          \"description\": \"Last update timestamp\"\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"userId\",\n        \"brokerId\",\n        \"brokerName\",\n        \"repoUrl\",\n        \"customDomain\",\n        \"description\",\n        \"banner\",\n        \"logo\",\n        \"primaryLogo\",\n        \"secondaryLogo\",\n        \"favicon\",\n        \"tokenAddress\",\n        \"tokenChain\",\n        \"telegramLink\",\n        \"discordLink\",\n        \"xLink\",\n        \"websiteUrl\",\n        \"isGraduated\",\n        \"integrationType\",\n        \"showOnBoard\",\n        \"createdAt\",\n        \"updatedAt\"\n      ]\n    },\n    \"claim\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Custom-domain claim state after the change\"\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"dex\"\n  ]\n}"
+        },
+        {
+          "code": 400,
+          "description": "Challenge missing, mismatched, or expired",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Response message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ],\n  \"description\": \"Message response\"\n}"
+        },
+        {
+          "code": 403,
+          "description": "User is not authorized to modify this DEX",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Unauthorized error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+        },
+        {
+          "code": 404,
+          "description": "DEX not found",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Not found error message\"\n    }\n  },\n  \"required\": [\n    \"message\"\n  ]\n}"
+        },
+        {
+          "code": 409,
+          "description": "Domain was activated for another DEX first",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Conflict error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ]\n}"
+        },
+        {
+          "code": 429,
+          "description": "Rate limited",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error category\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Retryable error details\"\n    },\n    \"retryAfter\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Seconds until the request should be retried\"\n    }\n  },\n  \"required\": [\n    \"error\",\n    \"message\",\n    \"retryAfter\"\n  ],\n  \"description\": \"Retryable error response\"\n}"
+        },
+        {
+          "code": 500,
+          "description": "Server error",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+        },
+        {
+          "code": 503,
+          "description": "DNS or hosting temporarily unavailable",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error category\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Retryable error details\"\n    },\n    \"retryAfter\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Seconds until the request should be retried\"\n    }\n  },\n  \"required\": [\n    \"error\",\n    \"message\",\n    \"retryAfter\"\n  ],\n  \"description\": \"Retryable error response\"\n}"
+        }
+      ],
+      "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/custom-domain/verify';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
     },
     {
       "path": "/api/dex/{id}/domain-status",
@@ -3866,7 +4136,7 @@
         {
           "code": 200,
           "description": "Domain status retrieved successfully",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"domain\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"The configured custom domain, if any\"\n    },\n    \"dns\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"ok\",\n            \"missing\",\n            \"wrong-target\",\n            \"unavailable\"\n          ]\n        },\n        \"cname\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"addresses\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"expectedTarget\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"cname\",\n        \"addresses\",\n        \"expectedTarget\"\n      ]\n    },\n    \"hosting\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"sslStatus\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"sslStatus\"\n      ]\n    }\n  },\n  \"required\": [\n    \"domain\",\n    \"dns\",\n    \"hosting\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"domain\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"The configured custom domain, if any\"\n    },\n    \"dns\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"ok\",\n            \"missing\",\n            \"wrong-target\",\n            \"unavailable\"\n          ]\n        },\n        \"cname\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"addresses\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"nameservers\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"expectedTarget\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"cname\",\n        \"addresses\",\n        \"nameservers\",\n        \"expectedTarget\"\n      ]\n    },\n    \"hosting\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"sslStatus\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"sslMethod\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"verificationErrors\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"ownershipVerification\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"type\": {\n                \"type\": \"string\"\n              },\n              \"name\": {\n                \"type\": \"string\"\n              },\n              \"value\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"type\",\n              \"name\",\n              \"value\"\n            ]\n          }\n        },\n        \"sslValidationRecords\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"type\": {\n                \"type\": \"string\"\n              },\n              \"name\": {\n                \"type\": \"string\"\n              },\n              \"value\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"type\",\n              \"name\",\n              \"value\"\n            ]\n          }\n        }\n      },\n      \"required\": [\n        \"status\",\n        \"sslStatus\",\n        \"sslMethod\",\n        \"verificationErrors\",\n        \"ownershipVerification\",\n        \"sslValidationRecords\"\n      ]\n    },\n    \"binding\": {\n      \"type\": \"object\",\n      \"nullable\": true,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"description\": \"Domain claim ID\"\n        },\n        \"domain\": {\n          \"type\": \"string\",\n          \"description\": \"Domain being claimed\"\n        },\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"pending\",\n            \"active\",\n            \"releasing\",\n            \"released\"\n          ],\n          \"description\": \"Claim lifecycle status\"\n        },\n        \"verification\": {\n          \"type\": \"object\",\n          \"nullable\": true,\n          \"properties\": {\n            \"type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"TXT\"\n              ]\n            },\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"DNS record name to create\"\n            },\n            \"value\": {\n              \"type\": \"string\",\n              \"description\": \"DNS TXT value to publish\"\n            },\n            \"expiresAt\": {\n              \"type\": \"string\",\n              \"description\": \"Challenge expiry (ISO 8601)\"\n            }\n          },\n          \"required\": [\n            \"type\",\n            \"name\",\n            \"value\",\n            \"expiresAt\"\n          ],\n          \"description\": \"Ownership challenge; null once the claim is active\"\n        },\n        \"verifiedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"activatedAt\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        },\n        \"lastError\": {\n          \"type\": \"string\",\n          \"nullable\": true\n        }\n      },\n      \"required\": [\n        \"id\",\n        \"domain\",\n        \"status\",\n        \"verification\",\n        \"verifiedAt\",\n        \"activatedAt\",\n        \"lastError\"\n      ],\n      \"description\": \"Domain claim lifecycle state, if any\"\n    },\n    \"releasing\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"$ref\": \"#/components/schemas/CustomDomainClaim\"\n      },\n      \"description\": \"Claims stuck in releasing that can be retried\"\n    }\n  },\n  \"required\": [\n    \"domain\",\n    \"dns\",\n    \"hosting\",\n    \"binding\",\n    \"releasing\"\n  ]\n}"
         },
         {
           "code": 403,
@@ -4091,6 +4361,96 @@
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/plugins';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/api/dex/{id}/plugin-updates",
+      "agentAccess": "allowed",
+      "method": "GET",
+      "summary": "List installed plugins with a newer marketplace version",
+      "description": "",
+      "operationId": "get__api_dex__id__plugin_updates",
+      "tags": [
+        "DEX plugins"
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "DEX ID",
+          "example": "cm3abc123def456"
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "code": 200,
+          "description": "Pending plugin updates",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"updates\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"currentVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"latestVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"configCompatible\": {\n            \"type\": \"boolean\"\n          },\n          \"isOfficial\": {\n            \"type\": \"boolean\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"name\",\n          \"currentVersion\",\n          \"latestVersion\",\n          \"configCompatible\",\n          \"isOfficial\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"updates\"\n  ]\n}"
+        },
+        {
+          "code": 403,
+          "description": "Not authorized",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+        },
+        {
+          "code": 404,
+          "description": "DEX not found",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+        }
+      ],
+      "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/plugin-updates';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/api/dex/{id}/plugin-updates",
+      "agentAccess": "allowed",
+      "method": "POST",
+      "summary": "Update installed plugins to their latest marketplace versions",
+      "description": "",
+      "operationId": "post__api_dex__id__plugin_updates",
+      "tags": [
+        "DEX plugins"
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "DEX ID",
+          "example": "cm3abc123def456"
+        }
+      ],
+      "requestBody": {
+        "description": "",
+        "contentType": "application/json",
+        "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"pluginIds\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\",\n        \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n      },\n      \"maxItems\": 10\n    }\n  }\n}",
+        "required": false
+      },
+      "responses": [
+        {
+          "code": 200,
+          "description": "Update outcomes",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"updated\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"fromVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"toVersion\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"fromVersion\",\n          \"toVersion\"\n        ]\n      }\n    },\n    \"needsConfig\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"version\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"error\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"version\",\n          \"error\"\n        ]\n      }\n    },\n    \"failed\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"pluginId\": {\n            \"type\": \"string\",\n            \"pattern\": \"^[a-zA-Z][a-zA-Z0-9-]*$\"\n          },\n          \"npmName\": {\n            \"type\": \"string\",\n            \"maxLength\": 214,\n            \"pattern\": \"^(?:@[a-z0-9-*~][a-z0-9-*._~]*\\\\/)?[a-z0-9-~][a-z0-9-._~]*$\"\n          },\n          \"version\": {\n            \"type\": \"string\",\n            \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(-[0-9A-Za-z.-]+)?$\"\n          },\n          \"error\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"pluginId\",\n          \"npmName\",\n          \"version\",\n          \"error\"\n        ]\n      }\n    },\n    \"repositoryWarning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"updated\",\n    \"needsConfig\",\n    \"failed\"\n  ]\n}"
+        },
+        {
+          "code": 400,
+          "description": "Invalid update request",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+        },
+        {
+          "code": 403,
+          "description": "Not authorized",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+        },
+        {
+          "code": 404,
+          "description": "DEX not found",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": \"string\",\n      \"description\": \"Error message\"\n    }\n  },\n  \"required\": [\n    \"error\"\n  ],\n  \"description\": \"Error response\"\n}"
+        }
+      ],
+      "example": "const url = 'https://dex-api.orderly.network/api/dex/{id}/plugin-updates';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
     },
     {
       "path": "/api/dex/{id}/plugins/{pluginId}",
@@ -6811,6 +7171,14 @@
           "required": true,
           "example": null,
           "enum": null
+        },
+        {
+          "name": "claim",
+          "type": "object",
+          "description": "Custom-domain claim state after the change",
+          "required": false,
+          "example": null,
+          "enum": null
         }
       ],
       "required": [
@@ -6852,6 +7220,83 @@
         "error",
         "message",
         "retryAfter"
+      ]
+    },
+    {
+      "name": "CustomDomainClaim",
+      "description": "Domain claim lifecycle state, if any",
+      "type": "object",
+      "properties": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Domain claim ID",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "description": "Domain being claimed",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Claim lifecycle status",
+          "required": true,
+          "example": null,
+          "enum": [
+            "pending",
+            "active",
+            "releasing",
+            "released"
+          ]
+        },
+        {
+          "name": "verification",
+          "type": "object",
+          "description": "Ownership challenge; null once the claim is active",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "verifiedAt",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "activatedAt",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "lastError",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null
+        }
+      ],
+      "required": [
+        "id",
+        "domain",
+        "status",
+        "verification",
+        "verifiedAt",
+        "activatedAt",
+        "lastError"
       ]
     },
     {
@@ -8673,11 +9118,11 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-11-03T07:41:42.618Z",
+    "generatedAt": "2026-11-30T07:39:59.455Z",
     "source": "https://dex-api.orderly.network/openapi.json",
     "version": "1.0.0",
-    "totalEndpoints": 58,
-    "totalSchemas": 62,
+    "totalEndpoints": 61,
+    "totalSchemas": 63,
     "totalCategories": 12,
     "mode": "direct-parsing"
   }
