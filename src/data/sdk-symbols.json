@@ -1,26 +1,26 @@
 {
   "metadata": {
     "sourcePackage": "@orderly.network/sdk-docs",
-    "sourceVersion": "1.4.2",
+    "sourceVersion": "1.4.3",
     "source": "npm-tarball",
     "schemaVersion": "1",
-    "gitSha": "6871bdb833937151d1bc8645a75f7dbc55b85b05",
-    "generatedAt": "2026-11-24T09:40:23.248Z",
+    "gitSha": "825a154553a1d5395cd3d7afb667ce8ac879dfc8",
+    "generatedAt": "2026-12-08T10:20:37.793Z",
     "counts": {
       "raw": {
-        "hook": 736,
+        "hook": 739,
         "type": 1821,
         "component": 937,
-        "function": 1396
+        "function": 1400
       },
       "kept": {
-        "hook": 649,
+        "hook": 652,
         "type": 173,
         "component": 127,
-        "function": 375
+        "function": 376
       }
     },
-    "totalSymbols": 1324
+    "totalSymbols": 1328
   },
   "symbols": [
     {
@@ -2327,6 +2327,108 @@
       }
     },
     {
+      "id": "hook.usePositionRefresh",
+      "name": "usePositionRefresh",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/hooks",
+      "sourcePath": "packages/hooks/src/orderly/usePositionSync.ts",
+      "keywords": [
+        "usePositionRefresh",
+        "use",
+        "Position",
+        "Refresh",
+        "hooks"
+      ],
+      "searchText": "usePositionRefresh\nusePositionRefresh(enabled: boolean, refresh: () => void, subscribe?: ((wake: () => void) => () => void) | undefined): void",
+      "record": {
+        "name": "usePositionRefresh",
+        "package": "@orderly.network/hooks",
+        "sourcePath": "packages/hooks/src/orderly/usePositionSync.ts",
+        "params": [
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "optional": false
+          },
+          {
+            "name": "refresh",
+            "type": "() => void",
+            "optional": false
+          },
+          {
+            "name": "subscribe",
+            "type": "((wake: () => void) => () => void) | undefined",
+            "optional": true
+          }
+        ],
+        "returns": "void"
+      }
+    },
+    {
+      "id": "hook.usePositionSync",
+      "name": "usePositionSync",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/hooks",
+      "sourcePath": "packages/hooks/src/orderly/usePositionSync.ts",
+      "keywords": [
+        "usePositionSync",
+        "use",
+        "Position",
+        "Sync",
+        "hooks"
+      ],
+      "searchText": "usePositionSync\nusePositionSync(accountId: string | undefined, ws: WS, subscribeFills?: boolean): PositionSync | undefined",
+      "record": {
+        "name": "usePositionSync",
+        "package": "@orderly.network/hooks",
+        "sourcePath": "packages/hooks/src/orderly/usePositionSync.ts",
+        "params": [
+          {
+            "name": "accountId",
+            "type": "string | undefined",
+            "optional": false
+          },
+          {
+            "name": "ws",
+            "type": "WS",
+            "optional": false
+          },
+          {
+            "name": "subscribeFills",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "returns": "PositionSync | undefined"
+      }
+    },
+    {
+      "id": "hook.useAggregatePositions",
+      "name": "useAggregatePositions",
+      "kind": "hook",
+      "category": "SDK Hook",
+      "package": "@orderly.network/hooks",
+      "sourcePath": "packages/hooks/src/orderly/useAggregatePositions.ts",
+      "keywords": [
+        "useAggregatePositions",
+        "use",
+        "Aggregate",
+        "Positions",
+        "hooks"
+      ],
+      "searchText": "useAggregatePositions\nRefresh combined account rows only while a consumer is mounted.\nuseAggregatePositions(): { readonly data: Rows | undefined; readonly error: any; readonly isLoading: boolean; readonly isValidating: boolean; mutate: KeyedMutator<Rows>; }",
+      "record": {
+        "name": "useAggregatePositions",
+        "package": "@orderly.network/hooks",
+        "sourcePath": "packages/hooks/src/orderly/useAggregatePositions.ts",
+        "jsDoc": "Refresh combined account rows only while a consumer is mounted.",
+        "params": [],
+        "returns": "{ readonly data: Rows | undefined; readonly error: any; readonly isLoading: boolean; readonly isValidating: boolean; mutate: KeyedMutator<Rows>; }"
+      }
+    },
+    {
       "id": "hook.usePrivateInfiniteQuery",
       "name": "usePrivateInfiniteQuery",
       "kind": "hook",
@@ -3990,7 +4092,7 @@
         "Stream",
         "hooks"
       ],
-      "searchText": "usePositionStream\nReal-time position stream hook with WebSocket integration\n\nSubscribes to position updates via WebSocket and provides real-time position data with automatic\ncalculations for unrealized PnL, ROI, and aggregated portfolio metrics. Integrates TP/SL orders\nand supports both full portfolio view and single symbol tracking.\n\n**Key Features:**\n- Real-time WebSocket updates for positions\n- Automatic integration of TP/SL (take-profit/stop-loss) orders\n- Dual price mode support (mark price vs last price)\n- Optional pending order inclusion\n- Calculator service integration for real-time PnL updates\n- Aggregated portfolio metrics (total collateral, value, ROI)\n\n**Price Calculation Modes:**\n- markPrice (default): Uses mark price for unrealized PnL - recommended for margin calculations\n- lastPrice: Uses last traded price (index price) - useful for more conservative PnL views\n\n**Data Flow:**\n1. Subscribes to position store (WebSocket-driven)\n2. Fetches related TP/SL orders via useOrderStream\n3. Registers calculator for real-time price updates (single symbol only)\n4. Merges position data with TP/SL information\n5. Applies price mode transformations\n6. Filters positions based on includedPendingOrder flag\nusePositionStream(symbol?: string, options?: (Partial<PublicConfiguration<any, any, BareFetcher<any>>> & { calcMode?: PriceMode | undefined; includedPendingOrder?: boolean | undefined; }) | undefined): readonly [{ readonly rows: PositionTPSLExt[]; readonly aggregated: Omit<PositionsTPSLExt, \"rows\">; readonly totalCollateral: Decimal; readonly totalValue: Decimal | null; readonly totalUnrealizedROI: number; }, Record<...> & Nil, { ...; }]\n- Trading symbol to filter positions, or \"all\" for entire portfolio\n- \"all\": Returns all positions across all symbols (calculator not registered)\n- \"BTC-PERP\": Returns only BTC-PERP position (calculator registered for real-time updates)\n- Configuration options extending SWR configuration",
+      "searchText": "usePositionStream\nReal-time position stream hook with WebSocket integration\n\nSubscribes to position updates via WebSocket and provides real-time position data with automatic\ncalculations for unrealized PnL, ROI, and aggregated portfolio metrics. Integrates TP/SL orders\nand supports both full portfolio view and single symbol tracking.\n\n**Key Features:**\n- Real-time WebSocket updates for positions\n- Automatic integration of TP/SL (take-profit/stop-loss) orders\n- Dual price mode support (mark price vs last price)\n- Optional pending order inclusion\n- Calculator service integration for real-time PnL updates\n- Aggregated portfolio metrics (total collateral, value, ROI)\n\n**Price Calculation Modes:**\n- markPrice (default): Uses mark price for unrealized PnL - recommended for margin calculations\n- lastPrice: Uses last traded price (index price) - useful for more conservative PnL views\n\n**Data Flow:**\n1. Subscribes to position store (WebSocket-driven)\n2. Fetches related TP/SL orders via useOrderStream\n3. Registers calculator for real-time price updates (single symbol only)\n4. Merges position data with TP/SL information\n5. Applies price mode transformations\n6. Filters positions based on includedPendingOrder flag\nusePositionStream(symbol?: string, options?: (Partial<PublicConfiguration<any, any, BareFetcher<any>>> & { calcMode?: PriceMode | undefined; includedPendingOrder?: boolean | undefined; }) | undefined): readonly [{ readonly rows: PositionTPSLExt[]; readonly aggregated: Omit<EmptyPosition, \"rows\">; readonly totalCollateral: Decimal; readonly totalValue: Decimal | null; readonly totalUnrealizedROI: number; }, Record<...> & Nil, { ...; }]\n- Trading symbol to filter positions, or \"all\" for entire portfolio\n- \"all\": Returns all positions across all symbols (calculator not registered)\n- \"BTC-PERP\": Returns only BTC-PERP position (calculator registered for real-time updates)\n- Configuration options extending SWR configuration",
       "record": {
         "name": "usePositionStream",
         "package": "@orderly.network/hooks",
@@ -4010,7 +4112,7 @@
             "description": "- Configuration options extending SWR configuration"
           }
         ],
-        "returns": "readonly [{ readonly rows: PositionTPSLExt[]; readonly aggregated: Omit<PositionsTPSLExt, \"rows\">; readonly totalCollateral: Decimal; readonly totalValue: Decimal | null; readonly totalUnrealizedROI: number; }, Record<...> & Nil, { ...; }]"
+        "returns": "readonly [{ readonly rows: PositionTPSLExt[]; readonly aggregated: Omit<EmptyPosition, \"rows\">; readonly totalCollateral: Decimal; readonly totalValue: Decimal | null; readonly totalUnrealizedROI: number; }, Record<...> & Nil, { ...; }]"
       }
     },
     {
@@ -33115,6 +33217,36 @@
       }
     },
     {
+      "id": "function.positionFetchMiddleware",
+      "name": "positionFetchMiddleware",
+      "kind": "function",
+      "category": "SDK Function",
+      "package": "@orderly.network/hooks",
+      "sourcePath": "packages/hooks/src/orderly/positionSync.ts",
+      "keywords": [
+        "positionFetchMiddleware",
+        "position",
+        "Fetch",
+        "Middleware",
+        "hooks"
+      ],
+      "searchText": "positionFetchMiddleware\nSWR middleware is generic; each installation below is bound to one endpoint's data type.\npositionFetchMiddleware(wrap: (load: () => Promise<T>) => Promise<T>): Middleware",
+      "record": {
+        "name": "positionFetchMiddleware",
+        "package": "@orderly.network/hooks",
+        "sourcePath": "packages/hooks/src/orderly/positionSync.ts",
+        "jsDoc": "SWR middleware is generic; each installation below is bound to one endpoint's data type.",
+        "params": [
+          {
+            "name": "wrap",
+            "type": "(load: () => Promise<T>) => Promise<T>",
+            "optional": false
+          }
+        ],
+        "returns": "Middleware"
+      }
+    },
+    {
       "id": "function.registerOrderQueryRefresh",
       "name": "registerOrderQueryRefresh",
       "kind": "function",
@@ -33528,7 +33660,7 @@
         "Positions",
         "hooks"
       ],
-      "searchText": "formatPositions\nShared position math for current and observed subaccounts.\nformatPositions(data: PositionsTPSLExt | PositionInfo, ctx: Pick<CalculatorCtx, \"accountInfo\" | \"symbolsInfo\" | \"fundingRates\" | \"portfolio\">): PositionsTPSLExt",
+      "searchText": "formatPositions\nShared position math for current and observed subaccounts.\nformatPositions(data: PositionInfo | PositionsTPSLExt, ctx: Pick<CalculatorCtx, \"accountInfo\" | \"symbolsInfo\" | \"fundingRates\" | \"portfolio\">, __2?: { calculateLiquidationPrices?: boolean | undefined; }): PositionsTPSLExt",
       "record": {
         "name": "formatPositions",
         "package": "@orderly.network/hooks",
@@ -33537,13 +33669,18 @@
         "params": [
           {
             "name": "data",
-            "type": "PositionsTPSLExt | PositionInfo",
+            "type": "PositionInfo | PositionsTPSLExt",
             "optional": false
           },
           {
             "name": "ctx",
             "type": "Pick<CalculatorCtx, \"accountInfo\" | \"symbolsInfo\" | \"fundingRates\" | \"portfolio\">",
             "optional": false
+          },
+          {
+            "name": "__2",
+            "type": "{ calculateLiquidationPrices?: boolean | undefined; }",
+            "optional": true
           }
         ],
         "returns": "PositionsTPSLExt"
@@ -33998,7 +34135,7 @@
         "Caches",
         "hooks"
       ],
-      "searchText": "updateOrderCaches\nApply reports only to matching queries; let REST resolve dates and page boundaries.\nupdateOrderCaches(options: { keys: Map<string, getKeyFunction>; cache: Cache<any>; mutate: ScopedMutator; accountId: string; message: AlgoOrder[] | Order; isAlgoOrder: boolean; isCurrent: () => boolean; }): { fieldChanges: Partial<Record<OrderType, Partial<Record<keyof AlgoOrder, boolean>>>>; }",
+      "searchText": "updateOrderCaches\nApply reports only to matching queries; let REST resolve dates and page boundaries.\nupdateOrderCaches(options: { keys: Map<string, getKeyFunction>; cache: Cache<any>; mutate: ScopedMutator; accountId: string; message: Order | AlgoOrder[]; isAlgoOrder: boolean; isCurrent: () => boolean; }): { fieldChanges: Partial<Record<OrderType, Partial<Record<keyof AlgoOrder, boolean>>>>; }",
       "record": {
         "name": "updateOrderCaches",
         "package": "@orderly.network/hooks",
@@ -34007,7 +34144,7 @@
         "params": [
           {
             "name": "options",
-            "type": "{ keys: Map<string, getKeyFunction>; cache: Cache<any>; mutate: ScopedMutator; accountId: string; message: AlgoOrder[] | Order; isAlgoOrder: boolean; isCurrent: () => boolean; }",
+            "type": "{ keys: Map<string, getKeyFunction>; cache: Cache<any>; mutate: ScopedMutator; accountId: string; message: Order | AlgoOrder[]; isAlgoOrder: boolean; isCurrent: () => boolean; }",
             "optional": false
           }
         ],

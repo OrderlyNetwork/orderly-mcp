@@ -1522,7 +1522,7 @@
           "agentAccess": "allowed",
           "method": "POST",
           "summary": "Verify graduation transaction",
-          "description": "Verify a graduation payment transaction and create the broker ID. Two ways to pay:\n\n1. **x402 (agent-friendly)** — call `POST /api/graduation/graduate` first, optionally with `brokerId` + fee query parameters and a Bearer token for **single-fetch auto-finalization** (the broker is registered automatically once the payment settles, no separate call needed). Otherwise, once the payment settles (200), read the settlement transaction hash from the `PAYMENT-RESPONSE` response header and pass it here as `txHash` together with the chain you paid on (`\"base\" | \"arbitrum\" | \"ethereum\"`) and `paymentType: \"usdc\"`. The paying wallet must belong to the Bearer-authenticated account.\n\n2. **Manual transfer** — send an ERC-20 transfer of USDC/ORDER/USDT to the receiver address from `GET /fee-options` on any accepted chain and pass its `txHash` here.\n\nIn both cases the broker ID is created by this call, but graduation is not finished: register your admin wallet via `POST /api/graduation/finalize-admin-wallet` (see its description for the registration recipe) and confirm with `GET /api/graduation/graduation-status` (`isGraduated: true`).\n\nIf verification permanently fails after an x402 payment, the fee can be reclaimed via `POST /api/graduation/refund`.",
+          "description": "Verify a graduation payment transaction and queue broker registration. Two ways to pay:\n\n1. **x402 (agent-friendly)** — call `POST /api/graduation/graduate` first, optionally with `brokerId` + fee query parameters and a Bearer token for **single-fetch auto-finalization** (the broker is registered automatically once the payment settles, no separate call needed). Otherwise, once the payment settles (200), read the settlement transaction hash from the `PAYMENT-RESPONSE` response header and pass it here as `txHash` together with the chain you paid on (`\"base\" | \"arbitrum\" | \"ethereum\"`) and `paymentType: \"usdc\"`. The paying wallet must belong to the Bearer-authenticated account.\n\n2. **Manual transfer** — send an ERC-20 transfer of USDC/ORDER/USDT to the receiver address from `GET /fee-options` on any accepted chain and pass its `txHash` here.\n\nPoll GET /api/graduation/recovery-status until broker registration completes, then register your admin wallet via `POST /api/graduation/finalize-admin-wallet` (see its description for the registration recipe) and confirm with `GET /api/graduation/graduation-status` (`isGraduated: true`).\n\nIf verification permanently fails after an x402 payment, the fee can be reclaimed via `POST /api/graduation/refund`.",
           "operationId": "post__api_graduation_verify_tx",
           "tags": [
             "Graduation"
@@ -1531,32 +1531,134 @@
           "requestBody": {
             "description": "",
             "contentType": "application/json",
-            "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"txHash\": {\n      \"type\": \"string\",\n      \"minLength\": 10,\n      \"maxLength\": 100,\n      \"description\": \"Transaction hash to verify\"\n    },\n    \"chain\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 50,\n      \"description\": \"Blockchain chain name\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"minLength\": 5,\n      \"maxLength\": 15,\n      \"pattern\": \"^[a-z0-9_-]+$\",\n      \"description\": \"Desired broker ID\"\n    },\n    \"makerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 15,\n      \"description\": \"Maker fee in basis points (-0.5 to 15), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"takerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 15,\n      \"description\": \"Taker fee in basis points (1-15), in 0.1 bps increments\"\n    },\n    \"rwaMakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 15,\n      \"description\": \"RWA maker fee in basis points (-0.5 to 15), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"rwaTakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 15,\n      \"description\": \"RWA taker fee in basis points (1-15), in 0.1 bps increments\"\n    },\n    \"paymentType\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"usdc\",\n        \"order\",\n        \"usdt\"\n      ],\n      \"default\": \"order\",\n      \"description\": \"Payment token type\"\n    },\n    \"paymentQuote\": {\n      \"type\": \"string\",\n      \"maxLength\": 4096,\n      \"description\": \"Server-signed quote required for ORDER payments\"\n    }\n  },\n  \"required\": [\n    \"txHash\",\n    \"chain\",\n    \"brokerId\",\n    \"makerFee\",\n    \"takerFee\",\n    \"rwaMakerFee\",\n    \"rwaTakerFee\"\n  ]\n}",
+            "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"txHash\": {\n      \"type\": \"string\",\n      \"minLength\": 10,\n      \"maxLength\": 100,\n      \"description\": \"Transaction hash to verify\"\n    },\n    \"chain\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 50,\n      \"description\": \"Blockchain chain name\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"minLength\": 5,\n      \"maxLength\": 15,\n      \"pattern\": \"^[a-z0-9_-]+$\",\n      \"description\": \"Desired broker ID\"\n    },\n    \"makerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 10,\n      \"description\": \"Maker fee in basis points (-0.5 to 10), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"takerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 10,\n      \"description\": \"Taker fee in basis points (1-10), in 0.1 bps increments\"\n    },\n    \"rwaMakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 10,\n      \"description\": \"RWA maker fee in basis points (-0.5 to 10), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"rwaTakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 10,\n      \"description\": \"RWA taker fee in basis points (1-10), in 0.1 bps increments\"\n    },\n    \"paymentType\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"usdc\",\n        \"order\",\n        \"usdt\"\n      ],\n      \"default\": \"order\",\n      \"description\": \"Payment token type\"\n    },\n    \"paymentQuote\": {\n      \"type\": \"string\",\n      \"maxLength\": 4096,\n      \"description\": \"Server-signed quote required for ORDER payments\"\n    }\n  },\n  \"required\": [\n    \"txHash\",\n    \"chain\",\n    \"brokerId\",\n    \"makerFee\",\n    \"takerFee\",\n    \"rwaMakerFee\",\n    \"rwaTakerFee\"\n  ]\n}",
             "required": false
           },
           "responses": [
             {
               "code": 200,
-              "description": "Transaction verified and broker created successfully",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Verification successful\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"amount\": {\n      \"type\": \"string\",\n      \"description\": \"Amount paid in graduation fee\"\n    },\n    \"brokerCreationData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Created broker ID\"\n        },\n        \"transactionHashes\": {\n          \"type\": \"object\",\n          \"additionalProperties\": {\n            \"type\": \"string\"\n          },\n          \"description\": \"Transaction hashes from broker creation\"\n        }\n      },\n      \"required\": [\n        \"brokerId\"\n      ]\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"brokerCreationData\"\n  ]\n}"
+              "description": "Payment accepted for background registration or the same application already completed",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Verification successful\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"recovering\": {\n      \"type\": \"boolean\",\n      \"description\": \"True while broker registration is pending. Poll GET /api/graduation/recovery-status for progress.\"\n    },\n    \"attemptId\": {\n      \"type\": \"string\"\n    },\n    \"amount\": {\n      \"type\": \"string\",\n      \"description\": \"Amount paid in graduation fee\"\n    },\n    \"brokerCreationData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Created broker ID\"\n        },\n        \"transactionHashes\": {\n          \"type\": \"object\",\n          \"additionalProperties\": {\n            \"type\": \"string\"\n          },\n          \"description\": \"Transaction hashes from broker creation\"\n        }\n      },\n      \"required\": [\n        \"brokerId\"\n      ],\n      \"description\": \"Absent while recovery is still in progress\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\"\n  ]\n}"
             },
             {
               "code": 400,
               "description": "Invalid request",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 404,
               "description": "User not found",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Server error",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/verify-tx';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
+        },
+        {
+          "path": "/api/graduation/recover",
+          "agentAccess": "allowed",
+          "method": "POST",
+          "summary": "Resume a retained graduation attempt",
+          "description": "Re-kicks the recovery task for the caller's own retained graduation attempt (payment claimed but broker creation unfinished), reusing the original payment, broker ID, fee rates, and broker index. Takes no body. All parameters come from the persisted attempt snapshot. Use after a page reload (the verify-tx form data is gone), or when `GET /api/graduation/recovery-status` reports an application that can be retried.",
+          "operationId": "post__api_graduation_recover",
+          "tags": [
+            "Graduation"
+          ],
+          "parameters": [],
+          "requestBody": null,
+          "responses": [
+            {
+              "code": 200,
+              "description": "Recovery task accepted or already running",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the recovery task was accepted\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Result message\"\n    },\n    \"recovering\": {\n      \"type\": \"boolean\",\n      \"description\": \"True when the recovery task is queued or running\"\n    },\n    \"attemptId\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"recovering\"\n  ]\n}"
+            },
+            {
+              "code": 400,
+              "description": "No retained attempt, already graduated, or no DEX",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+            },
+            {
+              "code": 500,
+              "description": "Server error",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+            }
+          ],
+          "example": "const url = 'https://dex-api.orderly.network/api/graduation/recover';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
+        },
+        {
+          "path": "/api/graduation/broker-id-availability",
+          "agentAccess": "allowed",
+          "method": "GET",
+          "summary": "Check whether a broker ID can be claimed",
+          "description": "Checks Orderly and active GraduationAttempt reservations using the same rules as verify-tx / x402 preflight. Returns reservedByYou when the caller's own unfinished application already holds the broker ID.",
+          "operationId": "get__api_graduation_broker_id_availability",
+          "tags": [
+            "Graduation"
+          ],
+          "parameters": [
+            {
+              "name": "brokerId",
+              "in": "query",
+              "type": "string",
+              "required": true,
+              "description": "Desired broker ID",
+              "example": null
+            }
+          ],
+          "requestBody": null,
+          "responses": [
+            {
+              "code": 200,
+              "description": "Availability result",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"available\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the broker ID can be claimed by the caller's current DEX\"\n    },\n    \"reason\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"reserved\",\n        \"reservedByYou\",\n        \"taken\"\n      ],\n      \"description\": \"Why the broker ID is unavailable: reserved by another active graduation attempt, reserved by the caller's own attempt, or already taken on Orderly\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"available\"\n  ]\n}"
+            },
+            {
+              "code": 400,
+              "description": "No DEX found or invalid broker ID",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+            },
+            {
+              "code": 500,
+              "description": "Failed to check broker ID availability",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+            }
+          ],
+          "example": "const url = 'https://dex-api.orderly.network/api/graduation/broker-id-availability';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
+        },
+        {
+          "path": "/api/graduation/recovery-status",
+          "agentAccess": "allowed",
+          "method": "GET",
+          "summary": "Inspect the retained graduation attempt",
+          "description": "Returns persisted progress for the caller's graduation application. The worker advances queued applications and checks cross-chain delivery automatically. Use POST /api/graduation/recover when retryable is true. For DEXs without a persisted application, an existing broker binding returns COMPLETED, and a retained payment without a broker binding requires administrator review.",
+          "operationId": "get__api_graduation_recovery_status",
+          "tags": [
+            "Graduation"
+          ],
+          "parameters": [],
+          "requestBody": null,
+          "responses": [
+            {
+              "code": 200,
+              "description": "Recovery status",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the status could be determined\"\n    },\n    \"hasRetainedAttempt\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the caller's DEX has a retained (paid, unfinished) graduation attempt\"\n    },\n    \"attemptId\": {\n      \"type\": \"string\"\n    },\n    \"phase\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"QUEUED\",\n        \"WAITING\",\n        \"BLOCKED\",\n        \"ADMIN_REQUIRED\",\n        \"COMPLETED\",\n        \"SUPERSEDED\"\n      ]\n    },\n    \"retryable\": {\n      \"type\": \"boolean\"\n    },\n    \"pendingNonCoreChains\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"chainId\": {\n            \"type\": \"number\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"status\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"chainId\",\n          \"name\",\n          \"status\"\n        ]\n      }\n    },\n    \"requiresAdmin\": {\n      \"type\": \"boolean\"\n    },\n    \"outcome\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"READY\",\n        \"PROCESSING\",\n        \"COMPLETED\",\n        \"BLOCKED\",\n        \"NONE\"\n      ],\n      \"description\": \"Resume outcome of the retained attempt\"\n    },\n    \"action\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"INITIAL_BROADCAST\",\n        \"WAITING_CORE_DELIVERY\",\n        \"REGISTER_SOLANA\",\n        \"CONTINUE_WITH_NON_CORE_FAILURES\",\n        \"FINALIZE\",\n        \"NONE\"\n      ],\n      \"description\": \"Next resume action\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"description\": \"Broker ID of the retained attempt\"\n    },\n    \"brokerIndex\": {\n      \"type\": \"number\",\n      \"description\": \"Broker index resolved from on-chain evidence\"\n    },\n    \"hasActiveTask\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether a worker currently holds a processing lease\"\n    },\n    \"blockers\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"description\": \"Reasons the attempt cannot proceed automatically\"\n    },\n    \"chains\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"chainId\": {\n            \"type\": \"number\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"status\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"chainId\",\n          \"name\",\n          \"status\"\n        ]\n      },\n      \"description\": \"Per-chain configuration status\"\n    },\n    \"steps\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"status\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"name\",\n          \"status\"\n        ]\n      },\n      \"description\": \"Per-step (DB, repository, allowlist) status\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Human-readable status detail\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"hasRetainedAttempt\",\n    \"outcome\",\n    \"action\",\n    \"hasActiveTask\"\n  ]\n}"
+            },
+            {
+              "code": 400,
+              "description": "No DEX found",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+            },
+            {
+              "code": 500,
+              "description": "Failed to read graduation recovery status",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+            }
+          ],
+          "example": "const url = 'https://dex-api.orderly.network/api/graduation/recovery-status';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
         },
         {
           "path": "/api/graduation/refund",
@@ -1584,22 +1686,22 @@
             {
               "code": 400,
               "description": "Invalid request, non-x402 transaction, or already used/refunded",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 404,
               "description": "User not found",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 429,
               "description": "Too many refund attempts — retry after the cooldown",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Server error (refund transaction failed)",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/refund';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
@@ -1625,12 +1727,12 @@
             {
               "code": 400,
               "description": "Invalid request",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Server error",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/status';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -1656,12 +1758,12 @@
             {
               "code": 400,
               "description": "Invalid request or rebind failed",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Server error",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/rebind-permissionless-vault';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
@@ -1687,12 +1789,12 @@
             {
               "code": 400,
               "description": "Invalid request",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Server error",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/fees';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -1733,7 +1835,7 @@
           "agentAccess": "allowed",
           "method": "POST",
           "summary": "Finalize admin wallet setup",
-          "description": "Finalize the admin wallet setup and mark DEX as graduated. This is the last step of graduation: it binds the admin wallet's Orderly account to the broker (on-chain FeeManager `setBrokerAccountId` + broker API `updateAdminAccount`) and sets `isGraduated: true`.\n\n**Prerequisite — register your wallet as an Orderly account first** (an EIP-712-signed registration against the Orderly API at `http://orderly-gateway-rest`):\n\n1. `GET http://orderly-gateway-rest/v1/registration_nonce?address={yourAddress}` → `data.registration_nonce`\n2. Sign EIP-712 typed data with your wallet:\n   - domain: `{ name: \"Orderly\", version: \"1\", chainId: <your EVM chainId, e.g. 421614>, verifyingContract: \"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\" }`\n   - types: `Registration: [ { name: \"brokerId\", type: \"string\" }, { name: \"chainId\", type: \"uint256\" }, { name: \"timestamp\", type: \"uint64\" }, { name: \"registrationNonce\", type: \"uint256\" } ]`\n   - message: `{ brokerId, chainId, timestamp: <current time in ms>, registrationNonce: <nonce from step 1> }`\n3. `POST http://orderly-gateway-rest/v1/register_account` with JSON body `{ message, signature, userAddress }` → `data.account_id` (keep the same brokerId and address you graduated with)\n\nThen call this endpoint with an **empty JSON body** (`{}`) — the EOA path binds the Bearer-authenticated user's own wallet as the admin. The multisig/delegate fields are for browser users with an Orderly delegate contract; agents should omit both.\n\nIf the broker already has a **different** admin account configured, the request is rejected with `409` unless `overwrite: true` is supplied — this prevents silently replacing an existing admin wallet and its on-chain fee routing.\n\nCall `GET /api/graduation/graduation-status` afterwards to confirm `isGraduated: true`.",
+          "description": "Finalize the admin wallet setup and mark DEX as graduated. This is the last step of graduation: it binds the admin wallet's Orderly account to the broker (on-chain FeeManager `setBrokerAccountId` + broker API `updateAdminAccount`) and sets `isGraduated: true`.\n\n**Prerequisite — register your wallet as an Orderly account first** (an EIP-712-signed registration against the Orderly API at `http://orderly-gateway-rest`):\n\n1. `GET http://orderly-gateway-rest/v1/registration_nonce?address={yourAddress}` → `data.registration_nonce`\n2. Sign EIP-712 typed data with your wallet:\n   - domain: `{ name: \"Orderly\", version: \"1\", chainId: <your EVM chainId, e.g. 421614>, verifyingContract: \"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\" }`\n   - types: `Registration: [ { name: \"brokerId\", type: \"string\" }, { name: \"chainId\", type: \"uint256\" }, { name: \"timestamp\", type: \"uint64\" }, { name: \"registrationNonce\", type: \"uint256\" } ]`\n   - message: `{ brokerId, chainId, timestamp: <current time in ms>, registrationNonce: <nonce from step 1> }`\n3. `POST http://orderly-gateway-rest/v1/register_account` with JSON body `{ message, signature, userAddress }` → `data.account_id` (keep the same brokerId and address you graduated with)\n\nThen call this endpoint with an **empty JSON body** (`{}`) — the EOA path binds the Bearer-authenticated user's own wallet as the admin. The multisig/delegate fields are for browser users with an Orderly delegate contract; agents should omit both.\n\nReplacing an existing admin account requires `overwrite: true` and `expectedAdminAccountId` from `GET /api/graduation/graduation-status`. Confirm the current account before changing the on-chain fee routing. The endpoint returns `409` if the confirmed account has changed.\n\nCall `GET /api/graduation/graduation-status` afterwards to confirm `isGraduated: true`.",
           "operationId": "post__api_graduation_finalize_admin_wallet",
           "tags": [
             "Graduation"
@@ -1742,44 +1844,44 @@
           "requestBody": {
             "description": "",
             "contentType": "application/json",
-            "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"pattern\": \"^0x[a-fA-F0-9]{40}$\",\n      \"description\": \"Multisig/delegate wallet address to bind as admin\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Chain ID for the multisig/delegate contract\"\n    },\n    \"overwrite\": {\n      \"type\": \"boolean\",\n      \"description\": \"Explicit opt-in to replace an admin wallet that is already configured for this broker. Without it, finalization is refused when a different admin account already exists.\"\n    }\n  }\n}",
+            "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"pattern\": \"^0x[a-fA-F0-9]{40}$\",\n      \"description\": \"Multisig/delegate wallet address to bind as admin\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Chain ID for the multisig/delegate contract\"\n    },\n    \"overwrite\": {\n      \"type\": \"boolean\",\n      \"description\": \"Explicit opt-in to replace an admin wallet that is already configured for this broker. Without it, finalization is refused when a different admin account already exists.\"\n    },\n    \"expectedAdminAccountId\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 128,\n      \"description\": \"Current Orderly admin account ID confirmed by the caller. Required when replacing an existing admin.\"\n    }\n  }\n}",
             "required": false
           },
           "responses": [
             {
               "code": 200,
               "description": "Admin wallet setup completed successfully",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"isGraduated\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\"\n    },\n    \"adminAccountId\": {\n      \"type\": \"string\",\n      \"description\": \"The bound Orderly admin account ID\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"isGraduated\",\n    \"adminAccountId\"\n  ]\n}"
             },
             {
               "code": 400,
               "description": "Invalid request",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 403,
               "description": "Forbidden - caller is not the authorized signer for the admin wallet",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 404,
               "description": "User not found",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 409,
-              "description": "Conflict - the broker already has a different admin account bound and overwrite was not requested",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "description": "Conflict - the existing admin binding needs confirmation, has changed, or is being updated",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Server error",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 503,
               "description": "Service unavailable - the broker's current admin account could not be verified",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/finalize-admin-wallet';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
@@ -1800,17 +1902,17 @@
             {
               "code": 200,
               "description": "Graduation status retrieved successfully",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether DEX has completed graduation\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"description\": \"Current broker ID\"\n    },\n    \"isMultisig\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether using multisig admin\"\n    },\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"Multisig address if applicable\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"number\",\n      \"nullable\": true,\n      \"description\": \"Multisig chain ID\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"isGraduated\",\n    \"brokerId\",\n    \"isMultisig\",\n    \"multisigAddress\",\n    \"multisigChainId\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether DEX has completed graduation\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"description\": \"Current broker ID\"\n    },\n    \"adminAccountId\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"The bound Orderly admin account ID, when the lookup succeeds\"\n    },\n    \"isMultisig\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether using multisig admin\"\n    },\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"Multisig address if applicable\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"number\",\n      \"nullable\": true,\n      \"description\": \"Multisig chain ID\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"isGraduated\",\n    \"brokerId\",\n    \"isMultisig\",\n    \"multisigAddress\",\n    \"multisigChainId\"\n  ]\n}"
             },
             {
               "code": 400,
               "description": "Invalid request",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Server error",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/graduation-status';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -1836,17 +1938,17 @@
             {
               "code": 400,
               "description": "DEX is not eligible for graduation payment",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 404,
               "description": "Authenticated user not found",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             },
             {
               "code": 500,
               "description": "Graduation payment configuration unavailable",
-              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
             }
           ],
           "example": "const url = 'https://dex-api.orderly.network/api/graduation/fee-options';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -1856,7 +1958,7 @@
           "agentAccess": "allowed",
           "method": "POST",
           "summary": "Pay graduation fee via x402 (agent-friendly)",
-          "description": "Pay the graduation fee using the x402 native HTTP payment protocol — designed for AI agents. No Bearer token, account, or manual transaction submission required for this step.\n\nFlow: send a POST. If payment is required, the server responds 402 with a `payment-required` response header (base64-encoded JSON) containing one payment option per accepted network: base (chainId 8453), arbitrum (chainId 42161), ethereum (chainId 1). Each option is an EIP-3009 (ERC-3009) USDC `transferWithAuthorization`. Pick any network whose USDC your wallet holds; an x402-aware client (e.g. `@x402/fetch`) signs the EIP-712 authorization and retries the request with a `payment-signature` header. On success the server settles the on-chain transfer and responds 200.\n\n**Single-fetch auto-finalization (recommended for agents):** include the `brokerId` and fee **query parameters** plus your `Authorization: Bearer` header on the same POST. The server validates them before charging (invalid parameters return 400 and the payment is canceled, nothing is paid), and once the payment settles it registers the broker automatically — no second call needed. Poll `GET /api/graduation/status` afterwards to confirm.\n\n**Two-step fallback:** omit the query parameters; after a 200, read the settlement transaction hash from the `PAYMENT-RESPONSE` response header (base64 JSON, field `.transaction`), then call `POST /api/graduation/verify-tx` with `{ txHash, chain: \"base\" | \"arbitrum\" | \"ethereum\", paymentType: \"usdc\", brokerId, makerFee, takerFee, rwaMakerFee, rwaTakerFee }` — using the chain you paid on.\n\nIf verification fails or graduation is not completed, the payment can be reclaimed via `POST /api/graduation/refund` (Bearer auth, same wallet as the payer) with the settlement transaction hash — the fee is returned on-chain.\n\n**After the payment** (either flow), one step remains to finish graduation: register your paying wallet as the broker's admin account — `POST /api/graduation/finalize-admin-wallet` documents the exact Orderly registration recipe. Poll `GET /api/graduation/graduation-status` until `isGraduated: true`.\n\n**Important:** without query parameters this endpoint requires no Bearer auth — the payment itself is the authentication. For auto-finalization the Bearer token is required, and the EIP-3009 payer wallet must be the same wallet that owns the Bearer-authenticated account.",
+          "description": "Pay the graduation fee using the x402 native HTTP payment protocol — designed for AI agents. No Bearer token, account, or manual transaction submission required for this step.\n\nFlow: send a POST. If payment is required, the server responds 402 with a `payment-required` response header (base64-encoded JSON) containing one payment option per accepted network: base (chainId 8453), arbitrum (chainId 42161), ethereum (chainId 1). Each option is an EIP-3009 (ERC-3009) USDC `transferWithAuthorization`. Pick any network whose USDC your wallet holds; an x402-aware client (e.g. `@x402/fetch`) signs the EIP-712 authorization and retries the request with a `payment-signature` header. On success the server settles the on-chain transfer and responds 200.\n\n**Single-fetch auto-finalization (recommended for agents):** include the `brokerId` and fee **query parameters** plus your `Authorization: Bearer` header on the same POST. The server validates them before charging (invalid parameters return 400 and the payment is canceled, nothing is paid), and once the payment settles it registers the broker automatically — no second call needed. Poll `GET /api/graduation/recovery-status` for progress.\n\n**Two-step fallback:** omit the query parameters; after a 200, read the settlement transaction hash from the `PAYMENT-RESPONSE` response header (base64 JSON, field `.transaction`), then call `POST /api/graduation/verify-tx` with `{ txHash, chain: \"base\" | \"arbitrum\" | \"ethereum\", paymentType: \"usdc\", brokerId, makerFee, takerFee, rwaMakerFee, rwaTakerFee }` — using the chain you paid on.\n\nIf verification fails or graduation is not completed, the payment can be reclaimed via `POST /api/graduation/refund` (Bearer auth, same wallet as the payer) with the settlement transaction hash — the fee is returned on-chain.\n\n**After the payment** (either flow), one step remains to finish graduation: register your paying wallet as the broker's admin account — `POST /api/graduation/finalize-admin-wallet` documents the exact Orderly registration recipe. Poll `GET /api/graduation/graduation-status` until `isGraduated: true`.\n\n**Important:** without query parameters this endpoint requires no Bearer auth — the payment itself is the authentication. For auto-finalization the Bearer token is required, and the EIP-3009 payer wallet must be the same wallet that owns the Bearer-authenticated account.",
           "operationId": "post__api_graduation_graduate",
           "tags": [
             "Graduation"
@@ -1875,7 +1977,7 @@
               "in": "query",
               "type": "number",
               "required": false,
-              "description": "Maker fee in bps (-0.5 to 15, 0.1 increments). Auto-finalization only.",
+              "description": "Maker fee in bps (-0.5 to 10, 0.1 increments). Auto-finalization only.",
               "example": null
             },
             {
@@ -1883,7 +1985,7 @@
               "in": "query",
               "type": "number",
               "required": false,
-              "description": "Taker fee in bps (1 to 15, 0.1 increments). Auto-finalization only.",
+              "description": "Taker fee in bps (1 to 10, 0.1 increments). Auto-finalization only.",
               "example": null
             },
             {
@@ -1891,7 +1993,7 @@
               "in": "query",
               "type": "number",
               "required": false,
-              "description": "RWA maker fee in bps (-0.5 to 15, 0.1 increments). Auto-finalization only.",
+              "description": "RWA maker fee in bps (-0.5 to 10, 0.1 increments). Auto-finalization only.",
               "example": null
             },
             {
@@ -1899,7 +2001,7 @@
               "in": "query",
               "type": "number",
               "required": false,
-              "description": "RWA taker fee in bps (1 to 15, 0.1 increments). Auto-finalization only.",
+              "description": "RWA taker fee in bps (1 to 10, 0.1 increments). Auto-finalization only.",
               "example": null
             }
           ],
@@ -4867,7 +4969,7 @@
       "agentAccess": "allowed",
       "method": "POST",
       "summary": "Verify graduation transaction",
-      "description": "Verify a graduation payment transaction and create the broker ID. Two ways to pay:\n\n1. **x402 (agent-friendly)** — call `POST /api/graduation/graduate` first, optionally with `brokerId` + fee query parameters and a Bearer token for **single-fetch auto-finalization** (the broker is registered automatically once the payment settles, no separate call needed). Otherwise, once the payment settles (200), read the settlement transaction hash from the `PAYMENT-RESPONSE` response header and pass it here as `txHash` together with the chain you paid on (`\"base\" | \"arbitrum\" | \"ethereum\"`) and `paymentType: \"usdc\"`. The paying wallet must belong to the Bearer-authenticated account.\n\n2. **Manual transfer** — send an ERC-20 transfer of USDC/ORDER/USDT to the receiver address from `GET /fee-options` on any accepted chain and pass its `txHash` here.\n\nIn both cases the broker ID is created by this call, but graduation is not finished: register your admin wallet via `POST /api/graduation/finalize-admin-wallet` (see its description for the registration recipe) and confirm with `GET /api/graduation/graduation-status` (`isGraduated: true`).\n\nIf verification permanently fails after an x402 payment, the fee can be reclaimed via `POST /api/graduation/refund`.",
+      "description": "Verify a graduation payment transaction and queue broker registration. Two ways to pay:\n\n1. **x402 (agent-friendly)** — call `POST /api/graduation/graduate` first, optionally with `brokerId` + fee query parameters and a Bearer token for **single-fetch auto-finalization** (the broker is registered automatically once the payment settles, no separate call needed). Otherwise, once the payment settles (200), read the settlement transaction hash from the `PAYMENT-RESPONSE` response header and pass it here as `txHash` together with the chain you paid on (`\"base\" | \"arbitrum\" | \"ethereum\"`) and `paymentType: \"usdc\"`. The paying wallet must belong to the Bearer-authenticated account.\n\n2. **Manual transfer** — send an ERC-20 transfer of USDC/ORDER/USDT to the receiver address from `GET /fee-options` on any accepted chain and pass its `txHash` here.\n\nPoll GET /api/graduation/recovery-status until broker registration completes, then register your admin wallet via `POST /api/graduation/finalize-admin-wallet` (see its description for the registration recipe) and confirm with `GET /api/graduation/graduation-status` (`isGraduated: true`).\n\nIf verification permanently fails after an x402 payment, the fee can be reclaimed via `POST /api/graduation/refund`.",
       "operationId": "post__api_graduation_verify_tx",
       "tags": [
         "Graduation"
@@ -4876,32 +4978,134 @@
       "requestBody": {
         "description": "",
         "contentType": "application/json",
-        "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"txHash\": {\n      \"type\": \"string\",\n      \"minLength\": 10,\n      \"maxLength\": 100,\n      \"description\": \"Transaction hash to verify\"\n    },\n    \"chain\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 50,\n      \"description\": \"Blockchain chain name\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"minLength\": 5,\n      \"maxLength\": 15,\n      \"pattern\": \"^[a-z0-9_-]+$\",\n      \"description\": \"Desired broker ID\"\n    },\n    \"makerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 15,\n      \"description\": \"Maker fee in basis points (-0.5 to 15), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"takerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 15,\n      \"description\": \"Taker fee in basis points (1-15), in 0.1 bps increments\"\n    },\n    \"rwaMakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 15,\n      \"description\": \"RWA maker fee in basis points (-0.5 to 15), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"rwaTakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 15,\n      \"description\": \"RWA taker fee in basis points (1-15), in 0.1 bps increments\"\n    },\n    \"paymentType\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"usdc\",\n        \"order\",\n        \"usdt\"\n      ],\n      \"default\": \"order\",\n      \"description\": \"Payment token type\"\n    },\n    \"paymentQuote\": {\n      \"type\": \"string\",\n      \"maxLength\": 4096,\n      \"description\": \"Server-signed quote required for ORDER payments\"\n    }\n  },\n  \"required\": [\n    \"txHash\",\n    \"chain\",\n    \"brokerId\",\n    \"makerFee\",\n    \"takerFee\",\n    \"rwaMakerFee\",\n    \"rwaTakerFee\"\n  ]\n}",
+        "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"txHash\": {\n      \"type\": \"string\",\n      \"minLength\": 10,\n      \"maxLength\": 100,\n      \"description\": \"Transaction hash to verify\"\n    },\n    \"chain\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 50,\n      \"description\": \"Blockchain chain name\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"minLength\": 5,\n      \"maxLength\": 15,\n      \"pattern\": \"^[a-z0-9_-]+$\",\n      \"description\": \"Desired broker ID\"\n    },\n    \"makerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 10,\n      \"description\": \"Maker fee in basis points (-0.5 to 10), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"takerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 10,\n      \"description\": \"Taker fee in basis points (1-10), in 0.1 bps increments\"\n    },\n    \"rwaMakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": -0.5,\n      \"maximum\": 10,\n      \"description\": \"RWA maker fee in basis points (-0.5 to 10), in 0.1 bps increments. Negative values indicate rebates.\"\n    },\n    \"rwaTakerFee\": {\n      \"type\": \"number\",\n      \"minimum\": 1,\n      \"maximum\": 10,\n      \"description\": \"RWA taker fee in basis points (1-10), in 0.1 bps increments\"\n    },\n    \"paymentType\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"usdc\",\n        \"order\",\n        \"usdt\"\n      ],\n      \"default\": \"order\",\n      \"description\": \"Payment token type\"\n    },\n    \"paymentQuote\": {\n      \"type\": \"string\",\n      \"maxLength\": 4096,\n      \"description\": \"Server-signed quote required for ORDER payments\"\n    }\n  },\n  \"required\": [\n    \"txHash\",\n    \"chain\",\n    \"brokerId\",\n    \"makerFee\",\n    \"takerFee\",\n    \"rwaMakerFee\",\n    \"rwaTakerFee\"\n  ]\n}",
         "required": false
       },
       "responses": [
         {
           "code": 200,
-          "description": "Transaction verified and broker created successfully",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Verification successful\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"amount\": {\n      \"type\": \"string\",\n      \"description\": \"Amount paid in graduation fee\"\n    },\n    \"brokerCreationData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Created broker ID\"\n        },\n        \"transactionHashes\": {\n          \"type\": \"object\",\n          \"additionalProperties\": {\n            \"type\": \"string\"\n          },\n          \"description\": \"Transaction hashes from broker creation\"\n        }\n      },\n      \"required\": [\n        \"brokerId\"\n      ]\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"brokerCreationData\"\n  ]\n}"
+          "description": "Payment accepted for background registration or the same application already completed",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Verification successful\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"recovering\": {\n      \"type\": \"boolean\",\n      \"description\": \"True while broker registration is pending. Poll GET /api/graduation/recovery-status for progress.\"\n    },\n    \"attemptId\": {\n      \"type\": \"string\"\n    },\n    \"amount\": {\n      \"type\": \"string\",\n      \"description\": \"Amount paid in graduation fee\"\n    },\n    \"brokerCreationData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"brokerId\": {\n          \"type\": \"string\",\n          \"description\": \"Created broker ID\"\n        },\n        \"transactionHashes\": {\n          \"type\": \"object\",\n          \"additionalProperties\": {\n            \"type\": \"string\"\n          },\n          \"description\": \"Transaction hashes from broker creation\"\n        }\n      },\n      \"required\": [\n        \"brokerId\"\n      ],\n      \"description\": \"Absent while recovery is still in progress\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\"\n  ]\n}"
         },
         {
           "code": 400,
           "description": "Invalid request",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 404,
           "description": "User not found",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Server error",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/verify-tx';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/api/graduation/recover",
+      "agentAccess": "allowed",
+      "method": "POST",
+      "summary": "Resume a retained graduation attempt",
+      "description": "Re-kicks the recovery task for the caller's own retained graduation attempt (payment claimed but broker creation unfinished), reusing the original payment, broker ID, fee rates, and broker index. Takes no body. All parameters come from the persisted attempt snapshot. Use after a page reload (the verify-tx form data is gone), or when `GET /api/graduation/recovery-status` reports an application that can be retried.",
+      "operationId": "post__api_graduation_recover",
+      "tags": [
+        "Graduation"
+      ],
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "code": 200,
+          "description": "Recovery task accepted or already running",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the recovery task was accepted\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Result message\"\n    },\n    \"recovering\": {\n      \"type\": \"boolean\",\n      \"description\": \"True when the recovery task is queued or running\"\n    },\n    \"attemptId\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"recovering\"\n  ]\n}"
+        },
+        {
+          "code": 400,
+          "description": "No retained attempt, already graduated, or no DEX",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+        },
+        {
+          "code": 500,
+          "description": "Server error",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+        }
+      ],
+      "example": "const url = 'https://dex-api.orderly.network/api/graduation/recover';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/api/graduation/broker-id-availability",
+      "agentAccess": "allowed",
+      "method": "GET",
+      "summary": "Check whether a broker ID can be claimed",
+      "description": "Checks Orderly and active GraduationAttempt reservations using the same rules as verify-tx / x402 preflight. Returns reservedByYou when the caller's own unfinished application already holds the broker ID.",
+      "operationId": "get__api_graduation_broker_id_availability",
+      "tags": [
+        "Graduation"
+      ],
+      "parameters": [
+        {
+          "name": "brokerId",
+          "in": "query",
+          "type": "string",
+          "required": true,
+          "description": "Desired broker ID",
+          "example": null
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "code": 200,
+          "description": "Availability result",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"available\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the broker ID can be claimed by the caller's current DEX\"\n    },\n    \"reason\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"reserved\",\n        \"reservedByYou\",\n        \"taken\"\n      ],\n      \"description\": \"Why the broker ID is unavailable: reserved by another active graduation attempt, reserved by the caller's own attempt, or already taken on Orderly\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"available\"\n  ]\n}"
+        },
+        {
+          "code": 400,
+          "description": "No DEX found or invalid broker ID",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+        },
+        {
+          "code": 500,
+          "description": "Failed to check broker ID availability",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+        }
+      ],
+      "example": "const url = 'https://dex-api.orderly.network/api/graduation/broker-id-availability';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/api/graduation/recovery-status",
+      "agentAccess": "allowed",
+      "method": "GET",
+      "summary": "Inspect the retained graduation attempt",
+      "description": "Returns persisted progress for the caller's graduation application. The worker advances queued applications and checks cross-chain delivery automatically. Use POST /api/graduation/recover when retryable is true. For DEXs without a persisted application, an existing broker binding returns COMPLETED, and a retained payment without a broker binding requires administrator review.",
+      "operationId": "get__api_graduation_recovery_status",
+      "tags": [
+        "Graduation"
+      ],
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "code": 200,
+          "description": "Recovery status",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the status could be determined\"\n    },\n    \"hasRetainedAttempt\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the caller's DEX has a retained (paid, unfinished) graduation attempt\"\n    },\n    \"attemptId\": {\n      \"type\": \"string\"\n    },\n    \"phase\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"QUEUED\",\n        \"WAITING\",\n        \"BLOCKED\",\n        \"ADMIN_REQUIRED\",\n        \"COMPLETED\",\n        \"SUPERSEDED\"\n      ]\n    },\n    \"retryable\": {\n      \"type\": \"boolean\"\n    },\n    \"pendingNonCoreChains\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"chainId\": {\n            \"type\": \"number\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"status\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"chainId\",\n          \"name\",\n          \"status\"\n        ]\n      }\n    },\n    \"requiresAdmin\": {\n      \"type\": \"boolean\"\n    },\n    \"outcome\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"READY\",\n        \"PROCESSING\",\n        \"COMPLETED\",\n        \"BLOCKED\",\n        \"NONE\"\n      ],\n      \"description\": \"Resume outcome of the retained attempt\"\n    },\n    \"action\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"INITIAL_BROADCAST\",\n        \"WAITING_CORE_DELIVERY\",\n        \"REGISTER_SOLANA\",\n        \"CONTINUE_WITH_NON_CORE_FAILURES\",\n        \"FINALIZE\",\n        \"NONE\"\n      ],\n      \"description\": \"Next resume action\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"description\": \"Broker ID of the retained attempt\"\n    },\n    \"brokerIndex\": {\n      \"type\": \"number\",\n      \"description\": \"Broker index resolved from on-chain evidence\"\n    },\n    \"hasActiveTask\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether a worker currently holds a processing lease\"\n    },\n    \"blockers\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"description\": \"Reasons the attempt cannot proceed automatically\"\n    },\n    \"chains\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"chainId\": {\n            \"type\": \"number\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"status\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"chainId\",\n          \"name\",\n          \"status\"\n        ]\n      },\n      \"description\": \"Per-chain configuration status\"\n    },\n    \"steps\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"status\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"name\",\n          \"status\"\n        ]\n      },\n      \"description\": \"Per-step (DB, repository, allowlist) status\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Human-readable status detail\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"hasRetainedAttempt\",\n    \"outcome\",\n    \"action\",\n    \"hasActiveTask\"\n  ]\n}"
+        },
+        {
+          "code": 400,
+          "description": "No DEX found",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+        },
+        {
+          "code": 500,
+          "description": "Failed to read graduation recovery status",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+        }
+      ],
+      "example": "const url = 'https://dex-api.orderly.network/api/graduation/recovery-status';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
     },
     {
       "path": "/api/graduation/refund",
@@ -4929,22 +5133,22 @@
         {
           "code": 400,
           "description": "Invalid request, non-x402 transaction, or already used/refunded",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 404,
           "description": "User not found",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 429,
           "description": "Too many refund attempts — retry after the cooldown",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Server error (refund transaction failed)",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/refund';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
@@ -4970,12 +5174,12 @@
         {
           "code": 400,
           "description": "Invalid request",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Server error",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/status';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -5001,12 +5205,12 @@
         {
           "code": 400,
           "description": "Invalid request or rebind failed",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Server error",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/rebind-permissionless-vault';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
@@ -5032,12 +5236,12 @@
         {
           "code": 400,
           "description": "Invalid request",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Server error",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/fees';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -5078,7 +5282,7 @@
       "agentAccess": "allowed",
       "method": "POST",
       "summary": "Finalize admin wallet setup",
-      "description": "Finalize the admin wallet setup and mark DEX as graduated. This is the last step of graduation: it binds the admin wallet's Orderly account to the broker (on-chain FeeManager `setBrokerAccountId` + broker API `updateAdminAccount`) and sets `isGraduated: true`.\n\n**Prerequisite — register your wallet as an Orderly account first** (an EIP-712-signed registration against the Orderly API at `http://orderly-gateway-rest`):\n\n1. `GET http://orderly-gateway-rest/v1/registration_nonce?address={yourAddress}` → `data.registration_nonce`\n2. Sign EIP-712 typed data with your wallet:\n   - domain: `{ name: \"Orderly\", version: \"1\", chainId: <your EVM chainId, e.g. 421614>, verifyingContract: \"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\" }`\n   - types: `Registration: [ { name: \"brokerId\", type: \"string\" }, { name: \"chainId\", type: \"uint256\" }, { name: \"timestamp\", type: \"uint64\" }, { name: \"registrationNonce\", type: \"uint256\" } ]`\n   - message: `{ brokerId, chainId, timestamp: <current time in ms>, registrationNonce: <nonce from step 1> }`\n3. `POST http://orderly-gateway-rest/v1/register_account` with JSON body `{ message, signature, userAddress }` → `data.account_id` (keep the same brokerId and address you graduated with)\n\nThen call this endpoint with an **empty JSON body** (`{}`) — the EOA path binds the Bearer-authenticated user's own wallet as the admin. The multisig/delegate fields are for browser users with an Orderly delegate contract; agents should omit both.\n\nIf the broker already has a **different** admin account configured, the request is rejected with `409` unless `overwrite: true` is supplied — this prevents silently replacing an existing admin wallet and its on-chain fee routing.\n\nCall `GET /api/graduation/graduation-status` afterwards to confirm `isGraduated: true`.",
+      "description": "Finalize the admin wallet setup and mark DEX as graduated. This is the last step of graduation: it binds the admin wallet's Orderly account to the broker (on-chain FeeManager `setBrokerAccountId` + broker API `updateAdminAccount`) and sets `isGraduated: true`.\n\n**Prerequisite — register your wallet as an Orderly account first** (an EIP-712-signed registration against the Orderly API at `http://orderly-gateway-rest`):\n\n1. `GET http://orderly-gateway-rest/v1/registration_nonce?address={yourAddress}` → `data.registration_nonce`\n2. Sign EIP-712 typed data with your wallet:\n   - domain: `{ name: \"Orderly\", version: \"1\", chainId: <your EVM chainId, e.g. 421614>, verifyingContract: \"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\" }`\n   - types: `Registration: [ { name: \"brokerId\", type: \"string\" }, { name: \"chainId\", type: \"uint256\" }, { name: \"timestamp\", type: \"uint64\" }, { name: \"registrationNonce\", type: \"uint256\" } ]`\n   - message: `{ brokerId, chainId, timestamp: <current time in ms>, registrationNonce: <nonce from step 1> }`\n3. `POST http://orderly-gateway-rest/v1/register_account` with JSON body `{ message, signature, userAddress }` → `data.account_id` (keep the same brokerId and address you graduated with)\n\nThen call this endpoint with an **empty JSON body** (`{}`) — the EOA path binds the Bearer-authenticated user's own wallet as the admin. The multisig/delegate fields are for browser users with an Orderly delegate contract; agents should omit both.\n\nReplacing an existing admin account requires `overwrite: true` and `expectedAdminAccountId` from `GET /api/graduation/graduation-status`. Confirm the current account before changing the on-chain fee routing. The endpoint returns `409` if the confirmed account has changed.\n\nCall `GET /api/graduation/graduation-status` afterwards to confirm `isGraduated: true`.",
       "operationId": "post__api_graduation_finalize_admin_wallet",
       "tags": [
         "Graduation"
@@ -5087,44 +5291,44 @@
       "requestBody": {
         "description": "",
         "contentType": "application/json",
-        "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"pattern\": \"^0x[a-fA-F0-9]{40}$\",\n      \"description\": \"Multisig/delegate wallet address to bind as admin\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Chain ID for the multisig/delegate contract\"\n    },\n    \"overwrite\": {\n      \"type\": \"boolean\",\n      \"description\": \"Explicit opt-in to replace an admin wallet that is already configured for this broker. Without it, finalization is refused when a different admin account already exists.\"\n    }\n  }\n}",
+        "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"pattern\": \"^0x[a-fA-F0-9]{40}$\",\n      \"description\": \"Multisig/delegate wallet address to bind as admin\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"exclusiveMinimum\": true,\n      \"description\": \"Chain ID for the multisig/delegate contract\"\n    },\n    \"overwrite\": {\n      \"type\": \"boolean\",\n      \"description\": \"Explicit opt-in to replace an admin wallet that is already configured for this broker. Without it, finalization is refused when a different admin account already exists.\"\n    },\n    \"expectedAdminAccountId\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 128,\n      \"description\": \"Current Orderly admin account ID confirmed by the caller. Required when replacing an existing admin.\"\n    }\n  }\n}",
         "required": false
       },
       "responses": [
         {
           "code": 200,
           "description": "Admin wallet setup completed successfully",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"isGraduated\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Success message\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\"\n    },\n    \"adminAccountId\": {\n      \"type\": \"string\",\n      \"description\": \"The bound Orderly admin account ID\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"message\",\n    \"isGraduated\",\n    \"adminAccountId\"\n  ]\n}"
         },
         {
           "code": 400,
           "description": "Invalid request",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 403,
           "description": "Forbidden - caller is not the authorized signer for the admin wallet",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 404,
           "description": "User not found",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 409,
-          "description": "Conflict - the broker already has a different admin account bound and overwrite was not requested",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "description": "Conflict - the existing admin binding needs confirmation, has changed, or is being updated",
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Server error",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 503,
           "description": "Service unavailable - the broker's current admin account could not be verified",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/finalize-admin-wallet';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': `Bearer ${token}`,\n  },\n  body: JSON.stringify({\n    // Request body here\n  })\n}).then(res => res.json()).then(console.log);"
@@ -5145,17 +5349,17 @@
         {
           "code": 200,
           "description": "Graduation status retrieved successfully",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether DEX has completed graduation\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"description\": \"Current broker ID\"\n    },\n    \"isMultisig\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether using multisig admin\"\n    },\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"Multisig address if applicable\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"number\",\n      \"nullable\": true,\n      \"description\": \"Multisig chain ID\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"isGraduated\",\n    \"brokerId\",\n    \"isMultisig\",\n    \"multisigAddress\",\n    \"multisigChainId\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"isGraduated\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether DEX has completed graduation\"\n    },\n    \"brokerId\": {\n      \"type\": \"string\",\n      \"description\": \"Current broker ID\"\n    },\n    \"adminAccountId\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"The bound Orderly admin account ID, when the lookup succeeds\"\n    },\n    \"isMultisig\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether using multisig admin\"\n    },\n    \"multisigAddress\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"Multisig address if applicable\"\n    },\n    \"multisigChainId\": {\n      \"type\": \"number\",\n      \"nullable\": true,\n      \"description\": \"Multisig chain ID\"\n    }\n  },\n  \"required\": [\n    \"success\",\n    \"isGraduated\",\n    \"brokerId\",\n    \"isMultisig\",\n    \"multisigAddress\",\n    \"multisigChainId\"\n  ]\n}"
         },
         {
           "code": 400,
           "description": "Invalid request",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Server error",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/graduation-status';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -5181,17 +5385,17 @@
         {
           "code": 400,
           "description": "DEX is not eligible for graduation payment",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 404,
           "description": "Authenticated user not found",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         },
         {
           "code": 500,
           "description": "Graduation payment configuration unavailable",
-          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
+          "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"revertedTxHash\": {\n      \"type\": \"string\",\n      \"description\": \"Payment hash with an on-chain receipt status of zero\"\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    },\n    \"message\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"success\"\n  ]\n}"
         }
       ],
       "example": "const url = 'https://dex-api.orderly.network/api/graduation/fee-options';\nconst token = 'YOUR_JWT_TOKEN';\n\nfetch(url, {\n  headers: {\n    'Authorization': `Bearer ${token}`,\n  }\n}).then(res => res.json()).then(console.log);"
@@ -6661,7 +6865,7 @@
       "agentAccess": "allowed",
       "method": "POST",
       "summary": "Pay graduation fee via x402 (agent-friendly)",
-      "description": "Pay the graduation fee using the x402 native HTTP payment protocol — designed for AI agents. No Bearer token, account, or manual transaction submission required for this step.\n\nFlow: send a POST. If payment is required, the server responds 402 with a `payment-required` response header (base64-encoded JSON) containing one payment option per accepted network: base (chainId 8453), arbitrum (chainId 42161), ethereum (chainId 1). Each option is an EIP-3009 (ERC-3009) USDC `transferWithAuthorization`. Pick any network whose USDC your wallet holds; an x402-aware client (e.g. `@x402/fetch`) signs the EIP-712 authorization and retries the request with a `payment-signature` header. On success the server settles the on-chain transfer and responds 200.\n\n**Single-fetch auto-finalization (recommended for agents):** include the `brokerId` and fee **query parameters** plus your `Authorization: Bearer` header on the same POST. The server validates them before charging (invalid parameters return 400 and the payment is canceled, nothing is paid), and once the payment settles it registers the broker automatically — no second call needed. Poll `GET /api/graduation/status` afterwards to confirm.\n\n**Two-step fallback:** omit the query parameters; after a 200, read the settlement transaction hash from the `PAYMENT-RESPONSE` response header (base64 JSON, field `.transaction`), then call `POST /api/graduation/verify-tx` with `{ txHash, chain: \"base\" | \"arbitrum\" | \"ethereum\", paymentType: \"usdc\", brokerId, makerFee, takerFee, rwaMakerFee, rwaTakerFee }` — using the chain you paid on.\n\nIf verification fails or graduation is not completed, the payment can be reclaimed via `POST /api/graduation/refund` (Bearer auth, same wallet as the payer) with the settlement transaction hash — the fee is returned on-chain.\n\n**After the payment** (either flow), one step remains to finish graduation: register your paying wallet as the broker's admin account — `POST /api/graduation/finalize-admin-wallet` documents the exact Orderly registration recipe. Poll `GET /api/graduation/graduation-status` until `isGraduated: true`.\n\n**Important:** without query parameters this endpoint requires no Bearer auth — the payment itself is the authentication. For auto-finalization the Bearer token is required, and the EIP-3009 payer wallet must be the same wallet that owns the Bearer-authenticated account.",
+      "description": "Pay the graduation fee using the x402 native HTTP payment protocol — designed for AI agents. No Bearer token, account, or manual transaction submission required for this step.\n\nFlow: send a POST. If payment is required, the server responds 402 with a `payment-required` response header (base64-encoded JSON) containing one payment option per accepted network: base (chainId 8453), arbitrum (chainId 42161), ethereum (chainId 1). Each option is an EIP-3009 (ERC-3009) USDC `transferWithAuthorization`. Pick any network whose USDC your wallet holds; an x402-aware client (e.g. `@x402/fetch`) signs the EIP-712 authorization and retries the request with a `payment-signature` header. On success the server settles the on-chain transfer and responds 200.\n\n**Single-fetch auto-finalization (recommended for agents):** include the `brokerId` and fee **query parameters** plus your `Authorization: Bearer` header on the same POST. The server validates them before charging (invalid parameters return 400 and the payment is canceled, nothing is paid), and once the payment settles it registers the broker automatically — no second call needed. Poll `GET /api/graduation/recovery-status` for progress.\n\n**Two-step fallback:** omit the query parameters; after a 200, read the settlement transaction hash from the `PAYMENT-RESPONSE` response header (base64 JSON, field `.transaction`), then call `POST /api/graduation/verify-tx` with `{ txHash, chain: \"base\" | \"arbitrum\" | \"ethereum\", paymentType: \"usdc\", brokerId, makerFee, takerFee, rwaMakerFee, rwaTakerFee }` — using the chain you paid on.\n\nIf verification fails or graduation is not completed, the payment can be reclaimed via `POST /api/graduation/refund` (Bearer auth, same wallet as the payer) with the settlement transaction hash — the fee is returned on-chain.\n\n**After the payment** (either flow), one step remains to finish graduation: register your paying wallet as the broker's admin account — `POST /api/graduation/finalize-admin-wallet` documents the exact Orderly registration recipe. Poll `GET /api/graduation/graduation-status` until `isGraduated: true`.\n\n**Important:** without query parameters this endpoint requires no Bearer auth — the payment itself is the authentication. For auto-finalization the Bearer token is required, and the EIP-3009 payer wallet must be the same wallet that owns the Bearer-authenticated account.",
       "operationId": "post__api_graduation_graduate",
       "tags": [
         "Graduation"
@@ -6680,7 +6884,7 @@
           "in": "query",
           "type": "number",
           "required": false,
-          "description": "Maker fee in bps (-0.5 to 15, 0.1 increments). Auto-finalization only.",
+          "description": "Maker fee in bps (-0.5 to 10, 0.1 increments). Auto-finalization only.",
           "example": null
         },
         {
@@ -6688,7 +6892,7 @@
           "in": "query",
           "type": "number",
           "required": false,
-          "description": "Taker fee in bps (1 to 15, 0.1 increments). Auto-finalization only.",
+          "description": "Taker fee in bps (1 to 10, 0.1 increments). Auto-finalization only.",
           "example": null
         },
         {
@@ -6696,7 +6900,7 @@
           "in": "query",
           "type": "number",
           "required": false,
-          "description": "RWA maker fee in bps (-0.5 to 15, 0.1 increments). Auto-finalization only.",
+          "description": "RWA maker fee in bps (-0.5 to 10, 0.1 increments). Auto-finalization only.",
           "example": null
         },
         {
@@ -6704,7 +6908,7 @@
           "in": "query",
           "type": "number",
           "required": false,
-          "description": "RWA taker fee in bps (1 to 15, 0.1 increments). Auto-finalization only.",
+          "description": "RWA taker fee in bps (1 to 10, 0.1 increments). Auto-finalization only.",
           "example": null
         }
       ],
@@ -7719,6 +7923,22 @@
           "enum": null
         },
         {
+          "name": "recovering",
+          "type": "boolean",
+          "description": "True while broker registration is pending. Poll GET /api/graduation/recovery-status for progress.",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "attemptId",
+          "type": "string",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
           "name": "amount",
           "type": "string",
           "description": "Amount paid in graduation fee",
@@ -7729,16 +7949,15 @@
         {
           "name": "brokerCreationData",
           "type": "object",
-          "description": "",
-          "required": true,
+          "description": "Absent while recovery is still in progress",
+          "required": false,
           "example": null,
           "enum": null
         }
       ],
       "required": [
         "success",
-        "message",
-        "brokerCreationData"
+        "message"
       ]
     },
     {
@@ -7746,6 +7965,14 @@
       "description": "",
       "type": "object",
       "properties": [
+        {
+          "name": "revertedTxHash",
+          "type": "string",
+          "description": "Payment hash with an on-chain receipt status of zero",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
         {
           "name": "success",
           "type": "boolean",
@@ -7765,6 +7992,251 @@
       ],
       "required": [
         "success"
+      ]
+    },
+    {
+      "name": "GraduationRecoverResponse",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether the recovery task was accepted",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "Result message",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "recovering",
+          "type": "boolean",
+          "description": "True when the recovery task is queued or running",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "attemptId",
+          "type": "string",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null
+        }
+      ],
+      "required": [
+        "success",
+        "message",
+        "recovering"
+      ]
+    },
+    {
+      "name": "BrokerIdAvailabilityResponse",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "available",
+          "type": "boolean",
+          "description": "Whether the broker ID can be claimed by the caller's current DEX",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "description": "Why the broker ID is unavailable: reserved by another active graduation attempt, reserved by the caller's own attempt, or already taken on Orderly",
+          "required": false,
+          "example": null,
+          "enum": [
+            "reserved",
+            "reservedByYou",
+            "taken"
+          ]
+        }
+      ],
+      "required": [
+        "success",
+        "available"
+      ]
+    },
+    {
+      "name": "GraduationRecoveryStatus",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether the status could be determined",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "hasRetainedAttempt",
+          "type": "boolean",
+          "description": "Whether the caller's DEX has a retained (paid, unfinished) graduation attempt",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "attemptId",
+          "type": "string",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "phase",
+          "type": "string",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": [
+            "QUEUED",
+            "WAITING",
+            "BLOCKED",
+            "ADMIN_REQUIRED",
+            "COMPLETED",
+            "SUPERSEDED"
+          ]
+        },
+        {
+          "name": "retryable",
+          "type": "boolean",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "pendingNonCoreChains",
+          "type": "array",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "requiresAdmin",
+          "type": "boolean",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "outcome",
+          "type": "string",
+          "description": "Resume outcome of the retained attempt",
+          "required": true,
+          "example": null,
+          "enum": [
+            "READY",
+            "PROCESSING",
+            "COMPLETED",
+            "BLOCKED",
+            "NONE"
+          ]
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "description": "Next resume action",
+          "required": true,
+          "example": null,
+          "enum": [
+            "INITIAL_BROADCAST",
+            "WAITING_CORE_DELIVERY",
+            "REGISTER_SOLANA",
+            "CONTINUE_WITH_NON_CORE_FAILURES",
+            "FINALIZE",
+            "NONE"
+          ]
+        },
+        {
+          "name": "brokerId",
+          "type": "string",
+          "description": "Broker ID of the retained attempt",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "brokerIndex",
+          "type": "number",
+          "description": "Broker index resolved from on-chain evidence",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "hasActiveTask",
+          "type": "boolean",
+          "description": "Whether a worker currently holds a processing lease",
+          "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "blockers",
+          "type": "array",
+          "description": "Reasons the attempt cannot proceed automatically",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "chains",
+          "type": "array",
+          "description": "Per-chain configuration status",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "steps",
+          "type": "array",
+          "description": "Per-step (DB, repository, allowlist) status",
+          "required": false,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "Human-readable status detail",
+          "required": false,
+          "example": null,
+          "enum": null
+        }
+      ],
+      "required": [
+        "success",
+        "hasRetainedAttempt",
+        "outcome",
+        "action",
+        "hasActiveTask"
       ]
     },
     {
@@ -8080,12 +8552,21 @@
           "required": true,
           "example": null,
           "enum": null
+        },
+        {
+          "name": "adminAccountId",
+          "type": "string",
+          "description": "The bound Orderly admin account ID",
+          "required": true,
+          "example": null,
+          "enum": null
         }
       ],
       "required": [
         "success",
         "message",
-        "isGraduated"
+        "isGraduated",
+        "adminAccountId"
       ]
     },
     {
@@ -8114,6 +8595,14 @@
           "type": "string",
           "description": "Current broker ID",
           "required": true,
+          "example": null,
+          "enum": null
+        },
+        {
+          "name": "adminAccountId",
+          "type": "string",
+          "description": "The bound Orderly admin account ID, when the lookup succeeds",
+          "required": false,
           "example": null,
           "enum": null
         },
@@ -9118,11 +9607,11 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-11-30T07:39:59.455Z",
+    "generatedAt": "2026-12-11T11:06:06.017Z",
     "source": "https://dex-api.orderly.network/openapi.json",
     "version": "1.0.0",
-    "totalEndpoints": 61,
-    "totalSchemas": 63,
+    "totalEndpoints": 64,
+    "totalSchemas": 66,
     "totalCategories": 12,
     "mode": "direct-parsing"
   }

@@ -355,6 +355,80 @@
       ]
     },
     {
+      "name": "trading metrics::funding fee",
+      "description": "API endpoints",
+      "endpoints": [
+        {
+          "path": "/funding_fee/records",
+          "method": "GET",
+          "summary": "Get realized funding fee records for an account in a time range.",
+          "description": "Each row is a single funding charge realized when the position was touched\n(trade / settlement / liquidation / ADL). `funding_fee` is signed USDC:\npositive means the trader paid, negative means a rebate. A charge can cover\nseveral 8h funding periods; it is exported once at realization time.",
+          "operationId": "get_funding_fee_records",
+          "tags": [
+            "crate::trading_metrics::funding_fee"
+          ],
+          "parameters": [
+            {
+              "name": "param",
+              "in": "query",
+              "type": "object",
+              "required": true,
+              "description": "funding fee records params, `from_time` and `to_time` are unix seconds, `symbol` is the human readable symbol",
+              "example": null
+            }
+          ],
+          "requestBody": null,
+          "responses": [
+            {
+              "code": 200,
+              "description": "Get funding fee records",
+              "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"success\",\n    \"err_code\"\n  ],\n  \"properties\": {\n    \"data\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"rows\"\n      ],\n      \"properties\": {\n        \"rows\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"required\": [\n              \"account_id\",\n              \"symbol\",\n              \"block_number\",\n              \"transaction_index\",\n              \"log_index\",\n              \"transaction_id\",\n              \"block_time\",\n              \"trigger_type\",\n              \"margin_mode\",\n              \"holding\",\n              \"funding_index_before\",\n              \"funding_index_after\",\n              \"funding_fee\",\n              \"anchor_id\"\n            ],\n            \"properties\": {\n              \"account_id\": {\n                \"type\": \"string\"\n              },\n              \"anchor_id\": {\n                \"type\": \"integer\",\n                \"format\": \"int64\"\n              },\n              \"block_number\": {\n                \"type\": \"integer\",\n                \"format\": \"int64\"\n              },\n              \"block_time\": {\n                \"type\": \"string\"\n              },\n              \"funding_fee\": {\n                \"type\": \"string\"\n              },\n              \"funding_index_after\": {\n                \"type\": \"string\"\n              },\n              \"funding_index_before\": {\n                \"type\": \"string\"\n              },\n              \"holding\": {\n                \"type\": \"string\"\n              },\n              \"log_index\": {\n                \"type\": \"integer\",\n                \"format\": \"int32\"\n              },\n              \"margin_mode\": {\n                \"type\": \"string\"\n              },\n              \"symbol\": {\n                \"type\": \"string\"\n              },\n              \"transaction_id\": {\n                \"type\": \"string\"\n              },\n              \"transaction_index\": {\n                \"type\": \"integer\",\n                \"format\": \"int32\"\n              },\n              \"trigger_type\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        }\n      }\n    },\n    \"err_code\": {\n      \"type\": \"integer\",\n      \"format\": \"int32\"\n    },\n    \"err_msg\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    }\n  }\n}"
+            },
+            {
+              "code": 409,
+              "description": "Invalid Request",
+              "schema": null
+            }
+          ],
+          "example": "const url = 'https://orderly-dashboard-query-service.orderly.network/funding_fee/records?param=<encoded_json_param>';\nfetch(url).then(res => res.json()).then(console.log);"
+        },
+        {
+          "path": "/funding_fee/summary",
+          "method": "GET",
+          "summary": "Get funding fee totals per symbol (and overall total) for an account in a time range.",
+          "description": "",
+          "operationId": "get_funding_fee_summary",
+          "tags": [
+            "crate::trading_metrics::funding_fee"
+          ],
+          "parameters": [
+            {
+              "name": "param",
+              "in": "query",
+              "type": "object",
+              "required": true,
+              "description": "funding fee summary params",
+              "example": null
+            }
+          ],
+          "requestBody": null,
+          "responses": [
+            {
+              "code": 200,
+              "description": "Get funding fee summary",
+              "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"success\",\n    \"err_code\"\n  ],\n  \"properties\": {\n    \"data\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"rows\",\n        \"total\"\n      ],\n      \"properties\": {\n        \"rows\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"required\": [\n              \"symbol\",\n              \"funding_fee\",\n              \"fee_count\"\n            ],\n            \"properties\": {\n              \"fee_count\": {\n                \"type\": \"integer\",\n                \"format\": \"int64\"\n              },\n              \"funding_fee\": {\n                \"type\": \"string\"\n              },\n              \"symbol\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        },\n        \"total\": {\n          \"type\": \"string\"\n        }\n      }\n    },\n    \"err_code\": {\n      \"type\": \"integer\",\n      \"format\": \"int32\"\n    },\n    \"err_msg\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    }\n  }\n}"
+            },
+            {
+              "code": 409,
+              "description": "Invalid Request",
+              "schema": null
+            }
+          ],
+          "example": "const url = 'https://orderly-dashboard-query-service.orderly.network/funding_fee/summary?param=<encoded_json_param>';\nfetch(url).then(res => res.json()).then(console.log);"
+        }
+      ]
+    },
+    {
       "name": "trading metrics::volume statistic",
       "description": "API endpoints",
       "endpoints": [
@@ -651,6 +725,74 @@
         }
       ],
       "example": "const url = 'https://orderly-dashboard-query-service.orderly.network/events_v2';\nconst body = {\n  \"account_id\": \"0x23fe190da12f7bf0f910416b9c1a9723859f3823bb5a19fbc22cd52ff7a9b30d\",\n  \"event_type\": \"PERPTRADE\",\n  \"from_time\": 1720604240,\n  \"to_time\": 1721468240\n};\n\nfetch(url, {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n  },\n  body: JSON.stringify(body)\n}).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/funding_fee/records",
+      "method": "GET",
+      "summary": "Get realized funding fee records for an account in a time range.",
+      "description": "Each row is a single funding charge realized when the position was touched\n(trade / settlement / liquidation / ADL). `funding_fee` is signed USDC:\npositive means the trader paid, negative means a rebate. A charge can cover\nseveral 8h funding periods; it is exported once at realization time.",
+      "operationId": "get_funding_fee_records",
+      "tags": [
+        "crate::trading_metrics::funding_fee"
+      ],
+      "parameters": [
+        {
+          "name": "param",
+          "in": "query",
+          "type": "object",
+          "required": true,
+          "description": "funding fee records params, `from_time` and `to_time` are unix seconds, `symbol` is the human readable symbol",
+          "example": null
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "code": 200,
+          "description": "Get funding fee records",
+          "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"success\",\n    \"err_code\"\n  ],\n  \"properties\": {\n    \"data\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"rows\"\n      ],\n      \"properties\": {\n        \"rows\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"required\": [\n              \"account_id\",\n              \"symbol\",\n              \"block_number\",\n              \"transaction_index\",\n              \"log_index\",\n              \"transaction_id\",\n              \"block_time\",\n              \"trigger_type\",\n              \"margin_mode\",\n              \"holding\",\n              \"funding_index_before\",\n              \"funding_index_after\",\n              \"funding_fee\",\n              \"anchor_id\"\n            ],\n            \"properties\": {\n              \"account_id\": {\n                \"type\": \"string\"\n              },\n              \"anchor_id\": {\n                \"type\": \"integer\",\n                \"format\": \"int64\"\n              },\n              \"block_number\": {\n                \"type\": \"integer\",\n                \"format\": \"int64\"\n              },\n              \"block_time\": {\n                \"type\": \"string\"\n              },\n              \"funding_fee\": {\n                \"type\": \"string\"\n              },\n              \"funding_index_after\": {\n                \"type\": \"string\"\n              },\n              \"funding_index_before\": {\n                \"type\": \"string\"\n              },\n              \"holding\": {\n                \"type\": \"string\"\n              },\n              \"log_index\": {\n                \"type\": \"integer\",\n                \"format\": \"int32\"\n              },\n              \"margin_mode\": {\n                \"type\": \"string\"\n              },\n              \"symbol\": {\n                \"type\": \"string\"\n              },\n              \"transaction_id\": {\n                \"type\": \"string\"\n              },\n              \"transaction_index\": {\n                \"type\": \"integer\",\n                \"format\": \"int32\"\n              },\n              \"trigger_type\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        }\n      }\n    },\n    \"err_code\": {\n      \"type\": \"integer\",\n      \"format\": \"int32\"\n    },\n    \"err_msg\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    }\n  }\n}"
+        },
+        {
+          "code": 409,
+          "description": "Invalid Request",
+          "schema": null
+        }
+      ],
+      "example": "const url = 'https://orderly-dashboard-query-service.orderly.network/funding_fee/records?param=<encoded_json_param>';\nfetch(url).then(res => res.json()).then(console.log);"
+    },
+    {
+      "path": "/funding_fee/summary",
+      "method": "GET",
+      "summary": "Get funding fee totals per symbol (and overall total) for an account in a time range.",
+      "description": "",
+      "operationId": "get_funding_fee_summary",
+      "tags": [
+        "crate::trading_metrics::funding_fee"
+      ],
+      "parameters": [
+        {
+          "name": "param",
+          "in": "query",
+          "type": "object",
+          "required": true,
+          "description": "funding fee summary params",
+          "example": null
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "code": 200,
+          "description": "Get funding fee summary",
+          "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"success\",\n    \"err_code\"\n  ],\n  \"properties\": {\n    \"data\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"rows\",\n        \"total\"\n      ],\n      \"properties\": {\n        \"rows\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"required\": [\n              \"symbol\",\n              \"funding_fee\",\n              \"fee_count\"\n            ],\n            \"properties\": {\n              \"fee_count\": {\n                \"type\": \"integer\",\n                \"format\": \"int64\"\n              },\n              \"funding_fee\": {\n                \"type\": \"string\"\n              },\n              \"symbol\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        },\n        \"total\": {\n          \"type\": \"string\"\n        }\n      }\n    },\n    \"err_code\": {\n      \"type\": \"integer\",\n      \"format\": \"int32\"\n    },\n    \"err_msg\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"success\": {\n      \"type\": \"boolean\"\n    }\n  }\n}"
+        },
+        {
+          "code": 409,
+          "description": "Invalid Request",
+          "schema": null
+        }
+      ],
+      "example": "const url = 'https://orderly-dashboard-query-service.orderly.network/funding_fee/summary?param=<encoded_json_param>';\nfetch(url).then(res => res.json()).then(console.log);"
     },
     {
       "path": "/get_account_volume_statistic",
@@ -1449,6 +1591,346 @@
         "success",
         "code",
         "message"
+      ]
+    },
+    {
+      "name": "FundingFeeRecord",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "account_id",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "anchor_id",
+          "type": "integer",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": "int64"
+        },
+        {
+          "name": "block_number",
+          "type": "integer",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": "int64"
+        },
+        {
+          "name": "block_time",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "funding_fee",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "funding_index_after",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "funding_index_before",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "holding",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "log_index",
+          "type": "integer",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": "int32"
+        },
+        {
+          "name": "margin_mode",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "transaction_id",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "transaction_index",
+          "type": "integer",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": "int32"
+        },
+        {
+          "name": "trigger_type",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        }
+      ],
+      "required": [
+        "account_id",
+        "symbol",
+        "block_number",
+        "transaction_index",
+        "log_index",
+        "transaction_id",
+        "block_time",
+        "trigger_type",
+        "margin_mode",
+        "holding",
+        "funding_index_before",
+        "funding_index_after",
+        "funding_fee",
+        "anchor_id"
+      ]
+    },
+    {
+      "name": "FundingFeeRecordsResponse",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "rows",
+          "type": "array",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        }
+      ],
+      "required": [
+        "rows"
+      ]
+    },
+    {
+      "name": "FundingFeeRequest",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "account_id",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "from_time",
+          "type": "integer",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": "int64"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": "int32"
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": "int32"
+        },
+        {
+          "name": "symbol",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "to_time",
+          "type": "integer",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": "int64"
+        }
+      ],
+      "required": [
+        "account_id"
+      ]
+    },
+    {
+      "name": "FundingFeeSummaryItem",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "fee_count",
+          "type": "integer",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": "int64"
+        },
+        {
+          "name": "funding_fee",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        }
+      ],
+      "required": [
+        "symbol",
+        "funding_fee",
+        "fee_count"
+      ]
+    },
+    {
+      "name": "FundingFeeSummaryRequest",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "account_id",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "from_time",
+          "type": "integer",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": "int64"
+        },
+        {
+          "name": "to_time",
+          "type": "integer",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": "int64"
+        }
+      ],
+      "required": [
+        "account_id"
+      ]
+    },
+    {
+      "name": "FundingFeeSummaryResponse",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "rows",
+          "type": "array",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        }
+      ],
+      "required": [
+        "rows",
+        "total"
       ]
     },
     {
@@ -2441,6 +2923,106 @@
     },
     {
       "name": "QeuryServiceResponse_DailyVolumeExtern",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "data",
+          "type": "object",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "err_code",
+          "type": "integer",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": "int32"
+        },
+        {
+          "name": "err_msg",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        }
+      ],
+      "required": [
+        "success",
+        "err_code"
+      ]
+    },
+    {
+      "name": "QeuryServiceResponse_FundingFeeRecordsResponse",
+      "description": "",
+      "type": "object",
+      "properties": [
+        {
+          "name": "data",
+          "type": "object",
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "err_code",
+          "type": "integer",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": "int32"
+        },
+        {
+          "name": "err_msg",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "",
+          "required": false,
+          "example": null,
+          "enum": null,
+          "format": null
+        },
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "",
+          "required": true,
+          "example": null,
+          "enum": null,
+          "format": null
+        }
+      ],
+      "required": [
+        "success",
+        "err_code"
+      ]
+    },
+    {
+      "name": "QeuryServiceResponse_FundingFeeSummaryResponse",
       "description": "",
       "type": "object",
       "properties": [
@@ -3889,11 +4471,11 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-11-03T07:41:40.637Z",
+    "generatedAt": "2026-12-11T11:06:04.170Z",
     "source": "https://orderly-dashboard-query-service.orderly.network/api-docs/openapi.json",
     "version": "0.1.0",
-    "totalEndpoints": 14,
-    "totalSchemas": 52,
+    "totalEndpoints": 16,
+    "totalSchemas": 60,
     "mode": "direct-parsing"
   }
 }
