@@ -1,201 +1,131 @@
 #!/usr/bin/env node
 
-import { promises as fs } from 'fs';
-import path from 'path';
+import { homedir } from 'os';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { Command } from 'commander';
-import deepmerge from 'deepmerge';
-import { execa } from 'execa';
-import fsExtra from 'fs-extra';
 import kleur from 'kleur';
 import prompts from 'prompts';
 import { z } from 'zod';
-import { CLIENTS, DEPENDENCIES, getClientConfig } from './clients.js';
+import { CLIENTS, DEFAULT_MCP_URL } from './clients.js';
+import { applySetup, formatSetupResult, type SetupResult } from './setup.js';
 import { createMcpServer } from '../server.js';
 
-const PACKAGE_NAME = '@orderly.network/mcp-server';
-const { bold, cyan, green, red, yellow } = kleur;
+const { cyan, green, red, yellow } = kleur;
 
-const mcpInitOptionsSchema = z.object({
-  client: z.enum(['claude', 'cursor', 'vscode', 'codex', 'opencode']),
-  cwd: z.string(),
+const setupOptionsSchema = z.object({
+  client: z.enum(['claude', 'cursor', 'vscode', 'codex', 'opencode', 'gemini']),
+  transport: z.enum(['http', 'stdio']).default('http'),
+  scope: z.enum(['global', 'project']).optional(),
+  url: z.string().url().default(DEFAULT_MCP_URL),
+  dryRun: z.boolean().default(false),
+  json: z.boolean().default(false),
+  yes: z.boolean().default(false),
 });
 
-function logger(message: string): void {
-  console.log(message);
-}
-
-function logSuccess(message: string): void {
-  console.log(green('✓'), message);
-}
-
-function logInfo(message: string): void {
-  console.log(cyan('ℹ'), message);
+export interface InitCommandOptions {
+  client?: string;
+  transport?: string;
+  scope?: string;
+  url?: string;
+  dryRun?: boolean;
+  json?: boolean;
+  yes?: boolean;
 }
 
 function logError(message: string): void {
   console.error(red('✗'), message);
 }
 
-function logBreak(): void {
-  console.log();
-}
+function printHuman(result: SetupResult): void {
+  const prefix =
+    result.action === 'manual' || result.action === 'would-change' ? yellow('ℹ') : green('✓');
 
-async function getPackageManager(cwd: string): Promise<'npm' | 'yarn' | 'pnpm' | 'bun'> {
-  const files = await fs.readdir(cwd).catch(() => []);
-  const lockFiles: string[] = files;
+  console.log(`${prefix} ${formatSetupResult(result).split('\n')[0]}`);
 
-  if (lockFiles.includes('pnpm-lock.yaml')) return 'pnpm';
-  if (lockFiles.includes('yarn.lock')) return 'yarn';
-  if (lockFiles.includes('bun.lockb') || lockFiles.includes('bun.lock')) return 'bun';
-  if (lockFiles.includes('package-lock.json')) return 'npm';
-
-  return 'npm';
-}
-
-async function installDependencies(cwd: string, dependencies: string[]): Promise<void> {
-  const packageManager = await getPackageManager(cwd);
-  const installCommand = packageManager === 'npm' ? 'install' : 'add';
-  const devFlag = packageManager === 'npm' ? '--save-dev' : '-D';
-
-  logInfo(`Installing dependencies with ${packageManager}...`);
-
-  await execa(packageManager, [installCommand, devFlag, ...dependencies], {
-    cwd,
-    stdio: 'inherit',
-  });
-}
-
-const overwriteMerge = (_: unknown[], sourceArray: unknown[]) => sourceArray;
-
-async function writeConfigFile(
-  configPath: string,
-  config: Record<string, unknown> | string,
-  isToml = false
-): Promise<void> {
-  await fsExtra.ensureDir(path.dirname(configPath));
-
-  if (isToml && typeof config === 'string') {
-    // For TOML files, we need to merge differently
-    let existingContent = '';
-    try {
-      existingContent = await fs.readFile(configPath, 'utf-8');
-    } catch {
-      // File doesn't exist
-    }
-
-    if (existingContent) {
-      // Simple merge for TOML - just append if not exists
-      if (!existingContent.includes('[mcp_servers.orderly]')) {
-        await fs.writeFile(configPath, `${existingContent}\n${config}`, 'utf-8');
-      }
+  const lines = formatSetupResult(result).split('\n').slice(1);
+  for (const line of lines) {
+    if (
+      line.startsWith('Transport:') ||
+      line.startsWith('Config:') ||
+      line.startsWith('Command:')
+    ) {
+      console.log(cyan('ℹ'), line);
     } else {
-      await fs.writeFile(configPath, config, 'utf-8');
+      console.log(line);
     }
-  } else {
-    // JSON files
-    let existingConfig: Record<string, unknown> = {};
-    try {
-      const content = await fs.readFile(configPath, 'utf-8');
-      existingConfig = JSON.parse(content);
-    } catch {
-      // File doesn't exist or is invalid
-    }
-
-    const mergedConfig = deepmerge(existingConfig, config as Record<string, unknown>, {
-      arrayMerge: overwriteMerge,
-    });
-
-    await fs.writeFile(configPath, `${JSON.stringify(mergedConfig, null, 2)}\n`, 'utf-8');
   }
 }
 
-async function runMcpInit(options: z.infer<typeof mcpInitOptionsSchema>): Promise<string> {
-  const { client, cwd } = options;
-
-  const clientInfo = getClientConfig(client);
-  if (!clientInfo) {
-    throw new Error(
-      `Unknown client: ${client}. Available clients: ${CLIENTS.map((c) => c.name).join(', ')}`
-    );
+async function resolveClient(opts: InitCommandOptions, yes: boolean): Promise<string | undefined> {
+  if (opts.client) {
+    return opts.client;
   }
 
-  const configPath = path.join(cwd, clientInfo.configPath);
-  await writeConfigFile(configPath, clientInfo.config, clientInfo.isToml);
+  if (yes || !process.stdin.isTTY) {
+    return undefined;
+  }
 
-  return clientInfo.configPath;
+  const response = await prompts({
+    type: 'select',
+    name: 'client',
+    message: 'Which MCP client are you using?',
+    choices: CLIENTS.map((client) => ({
+      title: client.label,
+      value: client.name,
+    })),
+  });
+
+  return response.client as string | undefined;
 }
 
-export async function handleInit(opts: { client?: string }, command: Command): Promise<void> {
+export async function handleInit(opts: InitCommandOptions, command: Command): Promise<void> {
   try {
-    // Get the cwd from parent command
     const parentOpts = (command.parent?.opts() as { cwd?: string }) || {};
     const cwd = parentOpts.cwd || process.cwd();
-
-    let client = opts.client;
+    const yes = Boolean(opts.yes);
+    const client = await resolveClient(opts, yes);
 
     if (!client) {
-      const response = await prompts({
-        type: 'select',
-        name: 'client',
-        message: 'Which MCP client are you using?',
-        choices: CLIENTS.map((c) => ({
-          title: c.label,
-          value: c.name,
-        })),
-      });
-
-      if (!response.client) {
-        logBreak();
-        process.exit(1);
-      }
-
-      client = response.client;
+      const names = CLIENTS.map((entry) => entry.name).join(', ');
+      throw new Error(`A client is required in non-interactive mode. Pass --client <${names}>.`);
     }
 
-    const options = mcpInitOptionsSchema.parse({
+    const parsed = setupOptionsSchema.parse({
       client,
-      cwd,
+      transport: opts.transport,
+      scope: opts.scope,
+      url: opts.url,
+      dryRun: opts.dryRun,
+      json: opts.json,
+      yes,
     });
 
-    logBreak();
-    logInfo('Configuring MCP server...');
+    const scope = parsed.scope ?? (parsed.transport === 'http' ? 'global' : 'project');
 
-    // Handle Codex special case
-    if (options.client === 'codex') {
-      logBreak();
-      logger(yellow('Codex requires manual configuration:'));
-      logBreak();
-      logger('1. Open or create the file ~/.codex/config.toml');
-      logger('2. Add the following configuration:');
-      logBreak();
-      logger(bold('[mcp_servers.orderly]'));
-      logger(bold('command = "npx"'));
-      logger(bold(`args = ["${PACKAGE_NAME}@latest"]`));
-      logBreak();
-      logger('3. Restart Codex to load the MCP server');
-      logBreak();
-      process.exit(0);
+    const result = await applySetup({
+      client: parsed.client,
+      transport: parsed.transport,
+      scope,
+      url: parsed.url,
+      cwd,
+      home: homedir(),
+      env: process.env,
+      dryRun: parsed.dryRun,
+    });
+
+    if (parsed.json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      printHuman(result);
     }
-
-    const configPath = await runMcpInit(options);
-    logSuccess(`Configuration saved to ${configPath}`);
-
-    // Install dependencies
-    logInfo('Installing dependencies...');
-    await installDependencies(cwd, DEPENDENCIES);
-    logSuccess('Dependencies installed');
-
-    logBreak();
-    logger(bold(green('✓ MCP server initialized successfully!')));
-    logBreak();
-    logger('Next steps:');
-    logger(`1. Restart your ${getClientConfig(options.client)?.label} client`);
-    logger('2. Try asking: "How do I connect to Orderly Network?"');
-    logBreak();
   } catch (error) {
-    logBreak();
-    if (error instanceof Error) {
+    if (error instanceof z.ZodError) {
+      logError(
+        error.issues
+          .map((issue) => `${issue.path.join('.') || 'option'}: ${issue.message}`)
+          .join('\n')
+      );
+    } else if (error instanceof Error) {
       logError(error.message);
     } else {
       logError('An unknown error occurred');

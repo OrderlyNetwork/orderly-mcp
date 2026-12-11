@@ -4,40 +4,56 @@ A Model Context Protocol (MCP) server providing documentation and SDK patterns f
 
 ## Quick Start
 
-Install the MCP server with one command for your AI client:
+Connect the hosted MCP server with one command for your AI client:
 
 ```bash
 npx @orderly.network/mcp-server init --client <client>
 ```
 
-**Supported clients:** `claude`, `cursor`, `vscode`, `codex`, `opencode`
+By default this configures the hosted server at `https://mcp.orderly.network/` in user/global scope. No package install and no auth are required.
+
+**Supported clients:** `claude`, `cursor`, `vscode`, `codex`, `opencode`, `gemini`
 
 ### Examples
 
 ```bash
-# OpenCode
-npx @orderly.network/mcp-server init --client opencode
+# OpenCode (global)
+npx @orderly.network/mcp-server init --client opencode --yes
 
-# Claude Code
-npx @orderly.network/mcp-server init --client claude
+# Claude Code (user scope)
+npx @orderly.network/mcp-server init --client claude --yes
 
-# Cursor
-npx @orderly.network/mcp-server init --client cursor
+# Cursor (global config)
+npx @orderly.network/mcp-server init --client cursor --yes
 
-# VS Code (with Copilot)
-npx @orderly.network/mcp-server init --client vscode
+# VS Code (Copilot global config)
+npx @orderly.network/mcp-server init --client vscode --yes
+
+# Gemini CLI
+npx @orderly.network/mcp-server init --client gemini --yes
+
+# Project-local config instead
+npx @orderly.network/mcp-server init --client cursor --scope project --yes
+
+# Local stdio server instead of the hosted endpoint
+npx @orderly.network/mcp-server init --client cursor --transport stdio --yes
+
+# Preview without writing
+npx @orderly.network/mcp-server init --client cursor --dry-run
+
+# Machine-readable result
+npx @orderly.network/mcp-server init --client cursor --json
 
 # Interactive mode (prompts for client selection)
 npx @orderly.network/mcp-server init
 ```
 
-This command will:
+The command writes the correct config for the client, merges with existing servers, and prints the next step. In non-interactive mode pass `--yes`.
 
-1. Create the appropriate configuration file for your AI client
-2. Install `@orderly.network/mcp-server` as a dev dependency
-3. Guide you through the next steps
+**After installation:** Restart your AI client and try asking: _"Search the Orderly docs for how to place my first order."_
 
-**After installation:** Restart your AI client and try asking: _"How do I connect to Orderly Network?"_
+For the goal-driven flow that also asks what the user wants to build or trade, use the onboarding
+runbook at <https://orderly.network/skill.md>.
 
 ---
 
@@ -66,15 +82,29 @@ Use the CLI to automatically configure your AI client:
 npx @orderly.network/mcp-server init --client <client>
 ```
 
-**Available clients:**
+**Available clients and default global config:**
 
-| Client      | Command             | Config Location        |
-| ----------- | ------------------- | ---------------------- |
-| Claude Code | `--client claude`   | `.mcp.json`            |
-| Cursor      | `--client cursor`   | `.cursor/mcp.json`     |
-| VS Code     | `--client vscode`   | `.vscode/mcp.json`     |
-| Codex       | `--client codex`    | `~/.codex/config.toml` |
-| OpenCode    | `--client opencode` | `.opencode/mcp.json`   |
+| Client      | Command             | Global config                                                       |
+| ----------- | ------------------- | ------------------------------------------------------------------- |
+| Claude Code | `--client claude`   | `~/.claude.json` (via `claude mcp add --scope user`)                |
+| Cursor      | `--client cursor`   | `~/.cursor/mcp.json`                                                |
+| VS Code     | `--client vscode`   | `~/.copilot/mcp-config.json` (`$COPILOT_HOME` overrides the folder) |
+| Codex       | `--client codex`    | `~/.codex/config.toml`                                              |
+| OpenCode    | `--client opencode` | `~/.config/opencode/opencode.json`                                  |
+| Gemini CLI  | `--client gemini`   | `~/.gemini/settings.json`                                           |
+
+**Options:**
+
+| Option                      | Description                                                         |
+| --------------------------- | ------------------------------------------------------------------- |
+| `--transport <http\|stdio>` | Hosted Streamable HTTP (default) or local stdio                     |
+| `--scope <global\|project>` | User/global (default for HTTP) or project-local (default for stdio) |
+| `--url <url>`               | Override the hosted URL; default `https://mcp.orderly.network/`     |
+| `--dry-run`                 | Print the change without writing it                                 |
+| `--json`                    | Print a machine-readable result                                     |
+| `-y, --yes`                 | Skip interactive prompts                                            |
+
+Claude Code uses its native command when available. If the CLI is missing, global setup prints the exact command and snippet instead of editing `~/.claude.json`. OpenCode and Gemini also use their native commands when available; the JSON fallback is used otherwise.
 
 ### Manual Setup
 
@@ -141,57 +171,64 @@ pnpm start
 
 #### Manual Configuration
 
-If not using the automatic installer, add this configuration to your AI client:
+Use the hosted HTTP server unless the client cannot use remote MCP. Merge into the existing config; do not replace other servers.
 
-**Claude Code** (`.mcp.json`):
+**Claude Code** — user scope (recommended):
+
+```bash
+claude mcp add --transport http --scope user orderly https://mcp.orderly.network/
+```
+
+Or project `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "orderly": {
-      "command": "npx",
-      "args": ["@orderly.network/mcp-server@latest"]
+      "type": "http",
+      "url": "https://mcp.orderly.network/"
     }
   }
 }
 ```
 
-**Cursor** (`.cursor/mcp.json`):
+**Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "orderly": {
-      "command": "npx",
-      "args": ["@orderly.network/mcp-server@latest"]
+      "url": "https://mcp.orderly.network/"
     }
   }
 }
 ```
 
-**VS Code** (`.vscode/mcp.json`):
+**VS Code / Copilot** (`~/.copilot/mcp-config.json` or workspace `.mcp.json`; use **MCP: Add Server → HTTP** as an alternative):
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "orderly": {
-      "command": "npx",
-      "args": ["@orderly.network/mcp-server@latest"]
+      "type": "http",
+      "url": "https://mcp.orderly.network/"
     }
   }
 }
 ```
 
-**OpenCode** (`.opencode/mcp.json`):
+**OpenCode** (`~/.config/opencode/opencode.json` or `opencode.json`):
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "orderly": {
-      "type": "local",
-      "command": ["npx", "@orderly.network/mcp-server@latest"],
-      "enabled": true
+    "servers": {
+      "orderly": {
+        "type": "remote",
+        "url": "https://mcp.orderly.network/",
+        "oauth": false
+      }
     }
   }
 }
@@ -201,8 +238,32 @@ If not using the automatic installer, add this configuration to your AI client:
 
 ```toml
 [mcp_servers.orderly]
-command = "npx"
-args = ["@orderly.network/mcp-server@latest"]
+url = "https://mcp.orderly.network/"
+```
+
+**Gemini CLI** (`~/.gemini/settings.json` or `.gemini/settings.json`):
+
+```json
+{
+  "mcpServers": {
+    "orderly": {
+      "httpUrl": "https://mcp.orderly.network/"
+    }
+  }
+}
+```
+
+**Local stdio fallback** (any client that supports command-based MCP servers):
+
+```json
+{
+  "mcpServers": {
+    "orderly": {
+      "command": "npx",
+      "args": ["@orderly.network/mcp-server@latest"]
+    }
+  }
+}
 ```
 
 #### 2. HTTP Mode (for self-hosted deployments)

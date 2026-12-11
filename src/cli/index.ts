@@ -18,8 +18,17 @@ program
 
 program
   .command('init')
-  .description('Initialize MCP configuration for your client')
-  .option('--client <client>', 'MCP client (claude, cursor, vscode, codex, opencode)')
+  .description('Configure the Orderly MCP server for your client')
+  .option('--client <client>', 'MCP client (claude, cursor, vscode, codex, opencode, gemini)')
+  .option('--transport <transport>', 'transport: http (hosted, default) or stdio (local)', 'http')
+  .option(
+    '--scope <scope>',
+    'config scope: global (default for http) or project (default for stdio)'
+  )
+  .option('--url <url>', 'hosted MCP URL', 'https://mcp.orderly.network/')
+  .option('--dry-run', 'print the change without writing it')
+  .option('--json', 'print a machine-readable setup result')
+  .option('-y, --yes', 'skip interactive prompts')
   .action(async (opts, command) => {
     await handleInit(opts, command);
   });
