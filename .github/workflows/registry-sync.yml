@@ -1,0 +1,23 @@
+name: registry-sync
+
+# Catches version drift between this repo, npm, and the official MCP registry
+# (the registry has historically lagged behind npm releases). Public registries
+# only — the job needs no secrets. Network failures are non-fatal by design.
+
+on:
+  push:
+    branches:
+      - master
+  schedule:
+    - cron: '17 6 * * 1'
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check npm/registry version drift
+        run: node scripts/check-registry-sync.js
