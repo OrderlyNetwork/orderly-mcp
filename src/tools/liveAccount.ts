@@ -181,14 +181,18 @@ export const accountLiveTools = [
           cacheKey('resolve_address', { address: q }),
           ANALYTICS_TTL_MS,
           async () => {
-            const acct = await fetchEvmGet<AccountRow | null>(`/v1/public/account?account_id=${q}`);
+            const acct = await fetchEvmGet<AccountRow | null>(
+              `/v1/public/account?account_id=${encodeURIComponent(q)}`
+            );
             return acct ? [acct] : [];
           }
         );
         return jsonResult(data, `${EVM_API_URL}/v1/public/account?account_id=${q}`);
       }
       if (isEvm || isSol) {
-        const accountsPath = `/v1/get_all_accounts?address=${q}${isSol ? '&chain_type=SOL' : ''}`;
+        const accountsQuery = new URLSearchParams({ address: q });
+        if (isSol) accountsQuery.set('chain_type', 'SOL');
+        const accountsPath = `/v1/get_all_accounts?${accountsQuery.toString()}`;
         const data = await withCache(
           cacheKey('resolve_address', { address: q }),
           ANALYTICS_TTL_MS,

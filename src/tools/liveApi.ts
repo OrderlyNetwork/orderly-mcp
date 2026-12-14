@@ -187,6 +187,11 @@ export function clearLiveCache(): void {
   cache.clear();
 }
 
+// Test hook: current entry count, for asserting the eviction cap.
+export function liveCacheSize(): number {
+  return cache.size;
+}
+
 // ── fetchers (envelope unwrap + rate-limit hints) ─────────────────────────────
 
 const RATE_LIMIT_HINT =
@@ -314,7 +319,10 @@ type InfoPayload = Record<string, unknown> | null;
 
 async function safeFetchInfo(s: string): Promise<InfoPayload> {
   try {
-    const info = await fetchEvmGet<InfoPayload>(`/v1/public/info/${s}`);
+    // encodeURIComponent at the URL boundary: a hostile symbol ("PERP_X?y=1",
+    // "PERP_A/../../v1/public/query") must stay one path segment — never a
+    // query injection or traversal re-target.
+    const info = await fetchEvmGet<InfoPayload>(`/v1/public/info/${encodeURIComponent(s)}`);
     return info && typeof info === 'object' && Object.keys(info).length > 0 ? info : null;
   } catch {
     return null;

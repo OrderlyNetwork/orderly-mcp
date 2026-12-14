@@ -276,15 +276,16 @@ export const marketLiveTools = [
           ? (args.include as string[])
           : ['market_info', 'orderbook', 'recent_trades', 'funding_history', 'candles'];
       const candlesInterval = asString(args.candles_interval) ?? '1h';
+      const symbolArg = asString(args.symbol);
       const data = await withCache(
         cacheKey('get_market_detail', {
-          symbol: asString(args.symbol),
+          symbol: normalizeSymbol(symbolArg) ?? null,
           include,
           candles_interval: candlesInterval,
         }),
         LIVE_TTL_MS,
         async () => {
-          const { symbol } = await resolveSymbol(asString(args.symbol));
+          const { symbol } = await resolveSymbol(symbolArg);
           return fetchEvmQuery<unknown>('marketDetail', {
             symbol,
             include,
@@ -314,10 +315,11 @@ export const marketLiveTools = [
       additionalProperties: false,
     },
     async (args) => {
+      const symbolArg = asString(args.symbol);
       const data = await withCache(
-        cacheKey('get_symbol_info', { symbol: asString(args.symbol) }),
+        cacheKey('get_symbol_info', { symbol: normalizeSymbol(symbolArg) ?? null }),
         LIVE_TTL_MS,
-        async () => (await resolveSymbol(asString(args.symbol))).info
+        async () => (await resolveSymbol(symbolArg)).info
       );
       return jsonResult(data, `${EVM_API_URL}/v1/public/info/{symbol}`);
     },
@@ -386,11 +388,15 @@ export const marketLiveTools = [
     },
     async (args) => {
       const limit = clampInt(args.limit, 1, 500, 50);
+      const symbolArg = asString(args.symbol);
       const data = await withCache(
-        cacheKey('get_recent_liquidations', { symbol: asString(args.symbol), limit }),
+        cacheKey('get_recent_liquidations', {
+          symbol: normalizeSymbol(symbolArg) ?? null,
+          limit,
+        }),
         LIVE_TTL_MS,
         async () => {
-          const { symbol } = await resolveSymbol(asString(args.symbol));
+          const { symbol } = await resolveSymbol(symbolArg);
           return fetchEvmQuery<unknown>('liquidations', { symbol, limit });
         }
       );
@@ -512,14 +518,15 @@ export const marketLiveTools = [
     },
     async (args) => {
       const minNotional = clampInt(args.min_notional, 0, Number.MAX_SAFE_INTEGER, 0);
+      const symbolArg = asString(args.symbol);
       const data = await withCache(
         cacheKey('get_platform_positions', {
-          symbol: asString(args.symbol),
+          symbol: normalizeSymbol(symbolArg) ?? null,
           min_notional: minNotional,
         }),
         LIVE_TTL_MS,
         async () => {
-          const { symbol } = await resolveSymbol(asString(args.symbol));
+          const { symbol } = await resolveSymbol(symbolArg);
           return fetchEvmQuery<unknown>('platformPositions', {
             symbol,
             min_notional: String(minNotional),

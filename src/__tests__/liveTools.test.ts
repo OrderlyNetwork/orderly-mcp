@@ -7,6 +7,7 @@ import {
   clearLiveCache,
   EVM_API_URL,
   enrichToolError,
+  liveCacheSize,
   LIVE_TTL_MS,
   normalizeSymbol,
   QUERY_SERVICE_URL,
@@ -248,6 +249,21 @@ describe('TTL cache', () => {
     expect(payloadOf(result)).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('evicts the oldest entries beyond the 500-entry cap', async () => {
+    const fn = vi.fn(async () => 'v');
+    for (let i = 0; i <= 500; i += 1) {
+      await withCache(cacheKey('evict', { i }), LIVE_TTL_MS, fn);
+    }
+    expect(liveCacheSize()).toBe(500);
+    // The oldest key was evicted: reading it refetches and re-inserts.
+    await withCache(cacheKey('evict', { i: 0 }), LIVE_TTL_MS, fn);
+    expect(fn).toHaveBeenCalledTimes(502);
+    // The newest key is retained: reading it is a cache hit.
+    await withCache(cacheKey('evict', { i: 500 }), LIVE_TTL_MS, fn);
+    expect(fn).toHaveBeenCalledTimes(502);
+    expect(liveCacheSize()).toBe(500);
+  });
 });
 
 describe('symbol resolution end-to-end', () => {
@@ -280,6 +296,80 @@ describe('symbol resolution end-to-end', () => {
     await expect(tool('get_symbol_info').execute({ symbol: 'NOPE' })).rejects.toThrow(
       /Symbol not found: NOPE.*get_markets/s
     );
+  });
+
+  it('percent-encodes a query-injecting symbol in the info-probe URL', async () => {
+    fetchMock.mockResolvedValue(evmOk(null));
+    await expect(
+      tool('get_symbol_info').execute({ symbol: 'PERP_BTC_USDC?injected=1' })
+    ).rejects.toThrow(/Symbol not found/);
+    expect(urlOf(0)).toBe(`${EVM_API_URL}/v1/public/info/PERP_BTC_USDC%3Finjected%3D1`);
+    expect(urlOf(0)).not.toContain('?injected=1');
+    expect(urlOf(1)).toBe(`${EVM_API_URL}/v1/public/futures_market`);
+  });
+
+  it('keeps a traversal symbol inside the info path segment', async () => {
+    fetchMock.mockResolvedValue(evmOk(null));
+    await expect(
+      tool('get_symbol_info').execute({ symbol: 'PERP_A_B/../../v1/public/query' })
+    ).rejects.toThrow(/Symbol not found/);
+    expect(urlOf(0)).toBe(`${EVM_API_URL}/v1/public/info/PERP_A_B%2F..%2F..%2Fv1%2Fpublic%2Fquery`);
+    const probeUrl = new URL(urlOf(0));
+    expect(probeUrl.pathname).toBe('/v1/public/info/PERP_A_B%2F..%2F..%2Fv1%2Fpublic%2Fquery');
+  });
+
+  it('leaves a well-formed broker-suffixed symbol in a clean info path', async () => {
+    fetchMock.mockResolvedValue(evmOk({ symbol: 'PERP_AAPL_USDC_mythos' }));
+    await tool('get_symbol_info').execute({ symbol: 'PERP_AAPL_USDC_mythos' });
+    expect(urlOf(0)).toBe(`${EVM_API_URL}/v1/public/info/PERP_AAPL_USDC_mythos`);
+  });
+
+  it('lists broker-suffixed candidates when the market list is ambiguous', async () => {
+    fetchMock.mockResolvedValueOnce(evmOk(null)).mockResolvedValueOnce(
+      evmOk({
+        rows: [
+          { symbol: 'PERP_AAPL_USDC' },
+          { symbol: 'PERP_AAPL_USDC_mythos' },
+          { symbol: 'PERP_AAPL_USDC_other' },
+          { symbol: 'PERP_BTC_USDC' },
+        ],
+      })
+    );
+    const error = await tool('get_symbol_info')
+      .execute({ symbol: 'AAPL' })
+      .catch((e) => e);
+    expect(error).toBeInstanceOf(Error);
+    const message = (error as Error).message;
+    expect(message).toContain('Symbol not found: AAPL.');
+    expect(message).toContain(
+      'Multiple active symbols match: PERP_AAPL_USDC_mythos, PERP_AAPL_USDC_other'
+    );
+    expect(message).toContain('pass the full symbol');
+  });
+});
+
+describe('cache key normalization', () => {
+  it('cache-hits get_symbol_info across symbol casing', async () => {
+    fetchMock.mockResolvedValue(evmOk({ symbol: 'PERP_BTC_USDC', base_imr: '0.05' }));
+    const first = await tool('get_symbol_info').execute({ symbol: 'btc' });
+    const second = await tool('get_symbol_info').execute({ symbol: 'BTC' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(payloadOf(second)).toEqual(payloadOf(first));
+  });
+
+  it('shares one cache entry across symbol casing for resolveSymbol-backed tools', async () => {
+    for (const name of ['get_market_detail', 'get_recent_liquidations', 'get_platform_positions']) {
+      clearLiveCache();
+      fetchMock.mockReset();
+      fetchMock
+        .mockResolvedValueOnce(evmOk({ symbol: 'PERP_BTC_USDC' }))
+        .mockResolvedValueOnce(evmOk({ echoed: name }));
+      const first = await tool(name).execute({ symbol: 'btc' });
+      const second = await tool(name).execute({ symbol: 'BTC' });
+      // One info probe + one query for the pair: the second call adds no fetch.
+      expect(fetchMock, name).toHaveBeenCalledTimes(2);
+      expect(payloadOf(second), name).toEqual(payloadOf(first));
+    }
   });
 });
 
