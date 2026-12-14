@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto';
 import express from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
+import { buildMcpDiscoveryDocument } from './discovery.js';
 import { createMcpServer } from './server.js';
 import { APP_VERSION } from './version.js';
 
@@ -41,6 +42,12 @@ app.get('/.well-known/glama.json', (_req, res) => {
     $schema: 'https://glama.ai/mcp/schemas/connector.json',
     claim: 'glama_claim_mmfzO4ZRdTAseiL5dXb7x_W-9pmXpjC2',
   });
+});
+
+// MCP discovery document (/.well-known/mcp convention). Express also serves
+// HEAD requests on GET routes, so this covers GET and HEAD.
+app.get('/.well-known/mcp', (_req, res) => {
+  res.json(buildMcpDiscoveryDocument());
 });
 
 // Session management - map to store transports by session ID
