@@ -70,6 +70,7 @@ This MCP server enables AI assistants to answer questions about Orderly Network 
 - **Component Guides**: Patterns for building trading UI components
 - **API Reference**: REST and WebSocket endpoint documentation
 - **Indexer API**: Trading metrics, account events, trades, and volume statistics
+- **Live Data**: Keyless market, account, and analytics tools that query the Orderly public APIs in real time (markets, funding, liquidations, leaderboards, account state, agent/position context, platform analytics)
 - **Orderly Predict**: 5-minute BTC Up/Down rounds, order rules, settlement, fees, and SDK integration (covered by documentation search)
 
 ## Installation
@@ -463,6 +464,33 @@ get_orderly_one_api_info endpoint="verify-tx"
 get_orderly_one_api_info endpoint="/theme/modify"
 ```
 
+### 8. Live data tools
+
+22 read-only tools query the Orderly public APIs in real time — no auth, no API
+keys. Unlike the documentation tools above, these are network-backed (open-world)
+and their results carry a `provenance: live · source=… · fetched …` footer.
+Identical calls are cached server-side (30s for market/live data, 300s for
+analytics/historical) to respect the Public Info API's weight-based rate limits.
+
+**Market** (Orderly EVM API): `get_markets`, `get_market_detail`, `get_symbol_info`,
+`get_market_summary`, `get_funding_comparison`, `get_recent_liquidations`,
+`get_top_traders`, `get_whale_context`, `get_platform_positions`, `get_insurance_fund`
+
+**Account**: `get_leaderboard`, `get_positions`, `resolve_address`, `get_events`
+(raw versioned events, 31-day window), `get_account_state`, `get_portfolio`,
+plus two agent-native composites: `get_agent_context` ("what is this address
+doing on Orderly right now" — account state + positions + held-symbol markets
+in one weight-2 call) and `get_position_context` (single-symbol position,
+orders, market snapshot, and risk summary).
+
+**Analytics** (Orderly Data API): `get_dashboard_main`, `get_tvl_by_chain`,
+`get_funding_rates`, `get_fund_flows_by_broker`
+
+Symbol arguments accept a base tick (`BTC`) or full form (`PERP_BTC_USDC`).
+Base URLs can be overridden with `ORDERLY_EVM_API_URL`,
+`ORDERLY_QUERY_SERVICE_URL`, and `ORDERLY_DATA_API_URL` (defaults point at
+mainnet).
+
 ## Available Resources
 
 Access comprehensive documentation via resource URIs. All resources support fuzzy search with pagination:
@@ -568,7 +596,12 @@ orderly-mcp/
 │   │   ├── componentGuides.ts   # Component building guides
 │   │   ├── orderlyOneApi.ts     # Orderly One API documentation
 │   │   ├── svApi.ts             # Strategy Vault API documentation
-│   │   └── publicInfoApi.ts     # Public Info API documentation
+│   │   ├── publicInfoApi.ts     # Public Info API documentation
+│   │   ├── liveApi.ts           # Live tools: URLs, fetchers, TTL cache
+│   │   ├── liveMarket.ts        # Live market tools
+│   │   ├── liveAccount.ts       # Live account + agent-context tools
+│   │   ├── liveAnalytics.ts     # Live analytics tools
+│   │   └── liveTools.ts         # Live tool registry
 │   ├── resources/
 │   │   └── index.ts             # Resource handlers
 │   └── data/

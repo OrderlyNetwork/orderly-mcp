@@ -37,6 +37,17 @@ This is a Model Context Protocol (MCP) server that provides Orderly Network docu
 - `orderlyOneApi.ts` - Orderly One API documentation
 - `svApi.ts` - Strategy Vault API documentation
 - `publicInfoApi.ts` - Public Info API documentation
+- `liveApi.ts` - Shared plumbing for the live tools: base URLs (env-overridable via `ORDERLY_EVM_API_URL`, `ORDERLY_QUERY_SERVICE_URL`, `ORDERLY_DATA_API_URL`), envelope-aware fetchers with rate-limit hints, the `ro()` tool factory, argument/symbol helpers ported from the dashboard WebMCP catalogue, and the TTL cache
+- `liveMarket.ts` - Live market tools (get_markets, get_market_detail, get_symbol_info, get_market_summary, get_funding_comparison, get_recent_liquidations, get_top_traders, get_whale_context, get_platform_positions, get_insurance_fund)
+- `liveAccount.ts` - Live account tools (get_leaderboard, get_positions, resolve_address, get_events, get_account_state, get_portfolio) plus the agent-native get_agent_context / get_position_context
+- `liveAnalytics.ts` - Live analytics tools over the Orderly Data API (get_dashboard_main, get_tvl_by_chain, get_funding_rates, get_fund_flows_by_broker)
+- `liveTools.ts` - Registry aggregating the live tools; `server.ts` spreads them into `listTools` (open-world, read-only annotations) and dispatches by name in `callTool`
+
+The 22 live tools call the keyless Orderly public APIs (EVM API, Dashboard Query
+Service, Data API) at request time — unlike the bundled-data tools they are
+open-world. Identical calls are cached in-memory (30s for market/live data,
+300s for analytics/historical) to respect the Public Info API's weight-based
+rate limits; results carry a `provenance: live · source=… · fetched …` footer.
 
 **Data** (`src/data/*.json`):
 
@@ -162,7 +173,14 @@ src/
 │   ├── componentGuides.ts     # Component guides
 │   ├── orderlyOneApi.ts       # Orderly One API documentation
 │   ├── svApi.ts               # Strategy Vault API documentation
-│   └── publicInfoApi.ts       # Public Info API documentation
+│   ├── publicInfoApi.ts       # Public Info API documentation
+│   ├── provenance.ts          # Provenance footers for bundled-data tools
+│   ├── lexical.ts             # Shared lexical search helpers
+│   ├── liveApi.ts             # Live tools: URLs, fetchers, TTL cache, helpers
+│   ├── liveMarket.ts          # Live market tools (10)
+│   ├── liveAccount.ts         # Live account + agent-context tools (8)
+│   ├── liveAnalytics.ts       # Live analytics tools (4)
+│   └── liveTools.ts           # Live tool registry for server.ts
 ├── resources/
 │   └── index.ts               # Resource handlers
 ├── data/                       # Static data
@@ -180,7 +198,9 @@ src/
 │       └── overview.md
 └── __tests__/                  # Test files
     ├── contracts.test.ts
-    └── searchDocs.test.ts
+    ├── searchDocs.test.ts
+    ├── toolMetadata.test.ts
+    └── liveTools.test.ts       # Live-tool registration, cache, envelope, e2e (mocked fetch)
 ```
 
 ## Updating Documentation

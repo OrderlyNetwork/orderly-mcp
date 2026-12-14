@@ -14,6 +14,7 @@ import { getComponentGuide } from './tools/componentGuides.js';
 import { getOrderlyOneApiInfo } from './tools/orderlyOneApi.js';
 import { getSvApiInfo } from './tools/svApi.js';
 import { getPublicInfoApiInfo } from './tools/publicInfoApi.js';
+import { liveToolByName, liveToolListEntry, LIVE_TOOLS } from './tools/liveTools.js';
 import { getResource } from './resources/index.js';
 import { APP_VERSION } from './version.js';
 
@@ -24,7 +25,7 @@ export interface ToolResult {
   isError?: boolean;
 }
 
-// Every tool is a read-only lookup over data bundled at build time.
+// Every bundled tool is a read-only lookup over data bundled at build time.
 const READ_ONLY_TOOL_ANNOTATIONS = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -35,6 +36,9 @@ const READ_ONLY_TOOL_ANNOTATIONS = {
 function toolAnnotations(title: string) {
   return { title, ...READ_ONLY_TOOL_ANNOTATIONS };
 }
+
+// Live tools (src/tools/live*.ts) call the public Orderly APIs over the network;
+// they are still read-only but open-world, and are listed via liveToolListEntry.
 
 export function createMcpServer(): Server {
   const server = new Server(
@@ -262,26 +266,34 @@ export function createMcpServer(): Server {
             },
           },
         },
+        // Live market/account/analytics tools (network-backed, read-only).
+        ...LIVE_TOOLS.map(liveToolListEntry),
       ],
     };
   });
 
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<ToolResult> => {
     const { name, arguments: args } = request.params;
-
-    if (!args) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: 'Error: No arguments provided',
-          },
-        ],
-        isError: true,
-      };
-    }
+    const liveTool = liveToolByName.get(name);
 
     try {
+      // Live tools dispatch by name through the registry in src/tools/liveTools.ts.
+      if (liveTool) {
+        return (await liveTool.execute((args ?? {}) as Record<string, unknown>)) as ToolResult;
+      }
+
+      if (!args) {
+        return {
+          content: [
+            {
+              type: 'text',
+              text: 'Error: No arguments provided',
+            },
+          ],
+          isError: true,
+        };
+      }
+
       let result: ToolResult;
 
       switch (name) {
