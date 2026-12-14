@@ -1,6 +1,6 @@
 # Orderly Network MCP Server
 
-A Model Context Protocol (MCP) server providing documentation and SDK patterns for Orderly Network - an omnichain perpetual futures trading infrastructure.
+A Model Context Protocol (MCP) server providing documentation, SDK patterns, and live read-only market, account and analytics tools for Orderly Network - an omnichain perpetual futures trading infrastructure.
 
 ## Quick Start
 
