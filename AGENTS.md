@@ -129,6 +129,23 @@ docker build -t orderly-mcp .
 docker run -p 3000:3000 orderly-mcp
 ```
 
+### Cutting a Release
+
+The version lives in the repo, never in CI:
+
+```bash
+node scripts/bump-version.js 1.6.2   # updates package.json + server.json
+git commit -am "chore(release): v1.6.2"
+git tag v1.6.2
+git push origin master v1.6.2
+```
+
+The tag must match `package.json` and `server.json`; both publish workflows
+fail fast on a mismatch. `release.yaml` also accepts `workflow_dispatch` with a
+`tag` input, and npm publishing retries transient Sigstore/Rekor
+`TLOG_CREATE_ENTRY_ERROR` failures and skips versions already on npm — so
+re-running a failed release is safe.
+
 ## Project Structure
 
 ```
