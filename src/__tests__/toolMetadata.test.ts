@@ -18,6 +18,15 @@ describe('tool metadata', () => {
     await client.close();
   });
 
+  it('provides server instructions during initialize', () => {
+    const instructions = client.getInstructions();
+    expect(typeof instructions).toBe('string');
+    expect(instructions).toBeTruthy();
+    expect(instructions).toContain('read-only');
+    expect(instructions).toContain('search_orderly_docs');
+    expect(instructions).toMatch(/Trading MCP|CLI/);
+  });
+
   it('marks every tool as read-only and non-destructive', async () => {
     const { tools } = await client.listTools();
 

@@ -40,6 +40,9 @@ function toolAnnotations(title: string) {
 // Live tools (src/tools/live*.ts) call the public Orderly APIs over the network;
 // they are still read-only but open-world, and are listed via liveToolListEntry.
 
+export const SERVER_INSTRUCTIONS =
+  'Orderly Network MCP is a read-only reference server for Orderly documentation, SDK symbols, REST/WebSocket APIs, contract addresses, and live market, account, and analytics data. Use search_orderly_docs for open-ended discovery across bundled docs and SDK symbols, and the dedicated named tools for known topics. Bundled tools work offline from data shipped with the server; live tools call keyless public Orderly APIs and cache responses. It never handles private keys or wallet credentials and cannot place or modify orders — for trading, use the Orderly Trading MCP or Orderly CLI.';
+
 export function createMcpServer(): Server {
   const server = new Server(
     {
@@ -51,6 +54,7 @@ export function createMcpServer(): Server {
         tools: {},
         resources: {},
       },
+      instructions: SERVER_INSTRUCTIONS,
     }
   );
 
