@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { describe, it, expect } from 'vitest';
 import {
   compareVersions,
@@ -6,6 +9,32 @@ import {
 } from '../../scripts/check-registry-sync.js';
 
 const OFFICIAL_META = 'io.modelcontextprotocol.registry/official';
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const readJson = (name) => JSON.parse(fs.readFileSync(path.join(projectRoot, name), 'utf-8'));
+
+describe('server.json registry metadata', () => {
+  const server = readJson('server.json');
+  const pkg = readJson('package.json');
+
+  it('has title, websiteUrl, and icons', () => {
+    expect(server.title).toBe('Orderly Network MCP');
+    expect(server.websiteUrl).toBe('https://orderly.network/docs/ai-agents/orderly-mcp');
+    expect(server.icons).toEqual([
+      {
+        src: 'https://avatars.githubusercontent.com/u/116062758?s=200&v=4',
+        mimeType: 'image/png',
+        sizes: ['200x200'],
+      },
+    ]);
+  });
+
+  it('keeps version parity with package.json', () => {
+    expect(server.version).toBe(pkg.version);
+    for (const pkgEntry of server.packages ?? []) {
+      expect(pkgEntry.version).toBe(pkg.version);
+    }
+  });
+});
 
 describe('compareVersions', () => {
   it('orders plain semver segments', () => {
