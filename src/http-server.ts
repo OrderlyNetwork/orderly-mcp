@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import express from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { buildMcpDiscoveryDocument } from './discovery.js';
+import { applyServerCardCors, registerDiscoveryRoutes, SERVER_CARD_PATHS } from './discovery.js';
 import { createMcpServer } from './server.js';
 import { APP_VERSION } from './version.js';
 
@@ -16,9 +16,15 @@ const SESSION_TTL_MS = parseInt(process.env.SESSION_TTL_MS || String(30 * 60 * 1
 app.use(express.json({ limit: '1mb' }));
 
 app.use((_req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, Mcp-Session-Id');
+  if (SERVER_CARD_PATHS.has(_req.path)) {
+    // Server Card endpoints must expose the CORS headers required by the
+    // ext-server-card spec, including on preflight OPTIONS.
+    applyServerCardCors(res);
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, Mcp-Session-Id');
+  }
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
 
@@ -44,11 +50,9 @@ app.get('/.well-known/glama.json', (_req, res) => {
   });
 });
 
-// MCP discovery document (/.well-known/mcp convention). Express also serves
-// HEAD requests on GET routes, so this covers GET and HEAD.
-app.get('/.well-known/mcp', (_req, res) => {
-  res.json(buildMcpDiscoveryDocument());
-});
+// MCP discovery documents: /.well-known/mcp, Server Card (/server-card and
+// legacy mirrors), and AI Catalog (/.well-known/ai-catalog.json).
+registerDiscoveryRoutes(app);
 
 // Session management - map to store transports by session ID
 const transports = new Map<
