@@ -1,10 +1,27 @@
 # Orderly Network MCP Server
 
-A Model Context Protocol (MCP) server providing documentation, SDK patterns, and live read-only market, account and analytics tools for Orderly Network - an omnichain perpetual futures trading infrastructure.
+The read-only reference Model Context Protocol (MCP) server for Orderly Network - an omnichain perpetual futures trading infrastructure. It serves bundled documentation, SDK symbols, API references, contracts, workflows, and live keyless market, account, and analytics tools from a hosted Streamable HTTP endpoint or locally over stdio. It never reads keys, signs, or places orders.
+
+**Hosted endpoint:** `https://mcp.orderly.network/` (Streamable HTTP, no auth, no install).
+
+## Which Orderly server should I use?
+
+Orderly exposes four agent surfaces. This repository is the read-only **Orderly MCP server** reference layer (`@orderly.network/mcp-server`, configured in clients as `orderly`).
+
+| You need                                                                            | Use                                                                                                                                  | Docs                                                                   |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Docs, SDK symbols, API reference, contracts, workflows, or live market/account data | **Orderly MCP server** (this repo; hosted at `https://mcp.orderly.network/`)                                                         | [Orderly MCP docs](https://orderly.network/docs/ai-agents/orderly-mcp) |
+| Live account and trading operations from an MCP client                              | **Orderly Trading MCP** (`@orderly.network/trading-mcp`, configured as `orderly-trading`; local stdio, keys stay in the OS keychain) | [Trading MCP docs](https://orderly.network/docs/ai-agents/trading-mcp) |
+| Live operations from scripts, CI, or a terminal                                     | **Agent CLI** (`orderly`)                                                                                                            | [AI agents overview](https://orderly.network/docs/ai-agents/overview)  |
+| Repeatable procedures and guardrails for an agent                                   | **Agent skills**                                                                                                                     | [AI agents overview](https://orderly.network/docs/ai-agents/overview)  |
+
+This server is read-only: it never touches an account or places an order. The Trading MCP and CLI can mutate account state - start on testnet and require explicit approval before any mainnet mutation.
+
+New here? Follow the onboarding runbook at <https://orderly.network/skill.md>, or see the [AI agents overview](https://orderly.network/docs/ai-agents/overview) and [Orderly MCP docs](https://orderly.network/docs/ai-agents/orderly-mcp).
 
 ## Quick Start
 
-Connect the hosted MCP server with one command for your AI client:
+Connect the hosted read-only MCP server with one command for your AI client:
 
 ```bash
 npx @orderly.network/mcp-server init --client <client>

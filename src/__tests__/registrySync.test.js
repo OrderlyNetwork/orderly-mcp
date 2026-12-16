@@ -34,6 +34,12 @@ describe('server.json registry metadata', () => {
       expect(pkgEntry.version).toBe(pkg.version);
     }
   });
+
+  it('keeps description, registry name, and package identity aligned', () => {
+    expect(server.description).toBe(pkg.description);
+    expect(pkg.mcpName).toBe(server.name);
+    expect(server.packages.map((entry) => entry.identifier)).toContain(pkg.name);
+  });
 });
 
 describe('compareVersions', () => {

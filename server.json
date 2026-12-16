@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.OrderlyNetwork/orderly-mcp",
   "title": "Orderly Network MCP",
-  "description": "Orderly Network MCP: docs, SDK symbols, APIs, contracts + live read-only market and account data",
+  "description": "Orderly Network read-only MCP: docs, SDK symbols, APIs, contracts + live market, account, analytics",
   "websiteUrl": "https://orderly.network/docs/ai-agents/orderly-mcp",
   "icons": [
     {

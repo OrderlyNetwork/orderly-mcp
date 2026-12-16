@@ -7,6 +7,14 @@
 import { createHash } from 'crypto';
 import type { Express, Request, Response } from 'express';
 import { SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/sdk/types.js';
+import {
+  SERVER_DESCRIPTION,
+  SERVER_ICON_URL,
+  SERVER_NAME,
+  SERVER_REPOSITORY_URL,
+  SERVER_TITLE,
+  SERVER_WEBSITE_URL,
+} from './serverMetadata.js';
 import { APP_VERSION } from './version.js';
 
 export const MCP_URL = 'https://mcp.orderly.network/';
@@ -15,13 +23,6 @@ export const SERVER_CARD_SCHEMA =
 export const SERVER_CARD_MEDIA_TYPE = 'application/mcp-server-card+json';
 export const AI_CATALOG_MEDIA_TYPE = 'application/ai-catalog+json';
 
-const SERVER_NAME = 'io.github.OrderlyNetwork/orderly-mcp';
-const SERVER_TITLE = 'Orderly Network MCP';
-const SERVER_DESCRIPTION =
-  'Orderly Network MCP: docs, SDK symbols, APIs, contracts + live read-only market and account data';
-const SERVER_WEBSITE_URL = 'https://orderly.network/docs/ai-agents/orderly-mcp';
-const SERVER_ICON_URL = 'https://avatars.githubusercontent.com/u/116062758?s=200&v=4';
-const SERVER_REPOSITORY_URL = 'https://github.com/OrderlyNetwork/orderly-mcp';
 const SERVER_CARD_CACHE_CONTROL = 'public, max-age=3600';
 
 export const SERVER_CARD_PATHS = new Set([

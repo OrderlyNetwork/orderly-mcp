@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import express from 'express';
 import type { Server } from 'http';
@@ -49,6 +50,18 @@ describe('buildMcpDiscoveryDocument', () => {
   });
 });
 
+const serverJson = JSON.parse(
+  readFileSync(new URL('../../server.json', import.meta.url), 'utf-8')
+) as {
+  name: string;
+  title: string;
+  description: string;
+  version: string;
+  websiteUrl: string;
+  icons: unknown;
+  repository: unknown;
+};
+
 describe('buildServerCard', () => {
   it('returns a schema-compliant server card', () => {
     const card = buildServerCard();
@@ -81,6 +94,16 @@ describe('buildServerCard', () => {
         supportedProtocolVersions: SUPPORTED_PROTOCOL_VERSIONS,
       },
     ]);
+  });
+
+  it('keeps canonical metadata aligned with server.json', () => {
+    const card = buildServerCard();
+    expect(card.name).toBe(serverJson.name);
+    expect(card.title).toBe(serverJson.title);
+    expect(card.description).toBe(serverJson.description);
+    expect(card.websiteUrl).toBe(serverJson.websiteUrl);
+    expect(card.icons).toStrictEqual(serverJson.icons);
+    expect(card.repository).toStrictEqual(serverJson.repository);
   });
 
   it('advertises the SDK-supported protocol versions', () => {

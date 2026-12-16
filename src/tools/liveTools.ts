@@ -21,6 +21,7 @@ export const liveToolByName = new Map<string, LiveToolDefinition>(
 export function liveToolListEntry(tool: LiveToolDefinition) {
   return {
     name: tool.name,
+    title: tool.title,
     annotations: {
       title: tool.title,
       readOnlyHint: true,

@@ -16,6 +16,12 @@ import { getSvApiInfo } from './tools/svApi.js';
 import { getPublicInfoApiInfo } from './tools/publicInfoApi.js';
 import { liveToolByName, liveToolListEntry, LIVE_TOOLS } from './tools/liveTools.js';
 import { getResource } from './resources/index.js';
+import {
+  SERVER_DESCRIPTION,
+  SERVER_ICON_URL,
+  SERVER_TITLE,
+  SERVER_WEBSITE_URL,
+} from './serverMetadata.js';
 import { APP_VERSION } from './version.js';
 
 // Common result type for all tools
@@ -37,17 +43,25 @@ function toolAnnotations(title: string) {
   return { title, ...READ_ONLY_TOOL_ANNOTATIONS };
 }
 
+function toolMetadata(title: string) {
+  return { title, annotations: toolAnnotations(title) };
+}
+
 // Live tools (src/tools/live*.ts) call the public Orderly APIs over the network;
 // they are still read-only but open-world, and are listed via liveToolListEntry.
 
 export const SERVER_INSTRUCTIONS =
-  'Orderly Network MCP is a read-only reference server for Orderly documentation, SDK symbols, REST/WebSocket APIs, contract addresses, and live market, account, and analytics data. Use search_orderly_docs for open-ended discovery across bundled docs and SDK symbols, and the dedicated named tools for known topics. Bundled tools work offline from data shipped with the server; live tools call keyless public Orderly APIs and cache responses. It never handles private keys or wallet credentials and cannot place or modify orders — for trading, use the Orderly Trading MCP or Orderly CLI.';
+  'Orderly Network MCP is the hosted read-only reference server for Orderly documentation, SDK symbols, REST/WebSocket APIs, contract addresses, workflows, and live keyless market, account, and analytics data. It never reads private keys or wallet credentials and cannot place orders or modify accounts. Use search_orderly_docs for open-ended discovery across bundled docs and SDK symbols, then the dedicated bundled or live tools for known topics; bundled tools work offline and live tools call public Orderly APIs with caching. Orderly has four agent surfaces: this hosted read-only MCP for reference data, the Orderly Trading MCP for live account and trading operations from MCP clients, the orderly CLI for scripted and terminal operations, and agent skills for repeatable procedures. The Trading MCP and CLI can mutate account state — start on testnet and require explicit approval before any mainnet mutation. Onboarding runbook: https://orderly.network/skill.md. Overview: https://orderly.network/docs/ai-agents/overview.';
 
 export function createMcpServer(): Server {
   const server = new Server(
     {
       name: 'orderly-network-mcp',
+      title: SERVER_TITLE,
       version: APP_VERSION,
+      description: SERVER_DESCRIPTION,
+      websiteUrl: SERVER_WEBSITE_URL,
+      icons: [{ src: SERVER_ICON_URL, mimeType: 'image/png', sizes: ['200x200'] }],
     },
     {
       capabilities: {
@@ -64,9 +78,9 @@ export function createMcpServer(): Server {
       tools: [
         {
           name: 'search_orderly_docs',
-          annotations: toolAnnotations('Search Orderly Documentation'),
+          ...toolMetadata('Search Orderly Docs & SDK Symbols'),
           description:
-            "Search bundled Orderly docs and SDK symbols by topic or question. Returns up to `limit` ranked Markdown results with relevance scores: `scope: 'sdk'` returns hooks/components/types/functions with signatures, props, and source paths; `'docs'` returns prose; `'auto'` (default) picks the corpus from the query. Use `'sdk'` for exact symbol signatures and `detail: 'full'` only when the summary is insufficient, since it returns much longer text. Read-only local search — no network calls, credentials, rate limits, or side effects. Use for open-ended discovery when the component, workflow, or endpoint is unknown; for a known component use get_component_guide, for a task walkthrough use explain_workflow, for an endpoint use get_api_info, get_indexer_api_info, get_public_info_api_info, or get_strategy_vault_api_info, and for addresses use get_contract_addresses.",
+            "Search bundled Orderly documentation and type-accurate SDK symbols by topic, question, or symbol name. Returns up to `limit` ranked Markdown results with relevance scores: `scope: 'sdk'` returns hooks/components/types/functions with signatures, params, props, and source paths; `'docs'` returns protocol prose; `'auto'` (default) detects intent from the query. Use when you need open-ended discovery and do not yet know the exact component, workflow, or endpoint — start here, and use `'sdk'` for exact symbol signatures; set `detail: 'full'` only when the summary is insufficient because it returns much longer text. Read-only local search over bundled data — no network calls, credentials, rate limits, or side effects. For a known UI component use get_component_guide; for a task walkthrough use explain_workflow; for an endpoint use get_api_info, get_indexer_api_info, get_public_info_api_info, or get_strategy_vault_api_info; for addresses use get_contract_addresses.",
           inputSchema: {
             type: 'object',
             properties: {
@@ -100,9 +114,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'get_contract_addresses',
-          annotations: toolAnnotations('Get Orderly Contract Addresses'),
+          ...toolMetadata('Get Orderly Contract Addresses'),
           description:
-            "Get the deployed smart contract addresses for Orderly on a specific chain and network. `chain` is required; `contractType` filters to one contract (e.g. vault, usdc, usdt) or 'all'; `network` selects mainnet (default) or testnet. 'all' lists every contract with an address on the selected network; a specific type also returns its description and the address on the other network when available. Unknown chains or contract types return the valid options. Read-only lookup from bundled data — no network calls, credentials, or side effects. Use for deployment and wiring addresses only; for API details use get_api_info or the matching named API tool, for SDK symbols use search_orderly_docs, and for integration steps use explain_workflow.",
+            "Get the deployed Orderly smart contract addresses for a specific chain and network. Returns the selected chain's contracts as Markdown with chain ID and addresses: `chain` is required; `contractType` filters to one contract (e.g. vault, usdc, usdt) or 'all'; `network` selects mainnet (default) or testnet. 'all' lists every contract with an address on the selected network; a specific type also returns its description and the address on the other network when available; unknown chains or contract types return the valid options. Use when you need deployment or wiring addresses for an integration, deposit flow, or testnet setup; for API details use get_api_info or the matching named API tool, for SDK symbols use search_orderly_docs, and for integration steps use explain_workflow. Read-only lookup from bundled data — no network calls, credentials, or side effects.",
           inputSchema: {
             type: 'object',
             properties: {
@@ -128,9 +142,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'explain_workflow',
-          annotations: toolAnnotations('Explain Orderly Workflow'),
+          ...toolMetadata('Explain Orderly Workflow'),
           description:
-            "Get a curated, step-by-step guide for a common Orderly development task such as wallet connection, deposits, SDK setup, or placing orders. Returns exactly one best-matching workflow as Markdown with prerequisites, numbered steps, TypeScript examples, common issues, and related workflows; pass the task in natural language or a partial name, and a miss lists available workflows. Read-only lookup from bundled data — no network calls, credentials, rate limits, or side effects. Use for end-to-end tasks, not one-off lookups: get_component_guide for a known UI component, search_orderly_docs (scope 'sdk') for symbols, get_api_info for core endpoints, and the matching named tool for Indexer, Public Info, Orderly One, or Strategy Vault data.",
+            "Get a curated, step-by-step guide for a common Orderly development task such as wallet connection, deposits, SDK setup, or placing orders. Returns exactly one best-matching workflow as Markdown with prerequisites, numbered steps, TypeScript examples, common issues, and related workflows; pass the task in natural language or a partial name, and a miss lists available workflows. Use when you need an end-to-end implementation walkthrough or checklist for a development task rather than a one-off lookup; use get_component_guide for a known UI component, search_orderly_docs (scope 'sdk') for symbols, get_api_info for core endpoints, and the matching named tool for Indexer, Public Info, Orderly One, or Strategy Vault data. Read-only lookup from bundled data — no network calls, credentials, rate limits, or side effects.",
           inputSchema: {
             type: 'object',
             properties: {
@@ -145,9 +159,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'get_api_info',
-          annotations: toolAnnotations('Get Orderly API Info'),
+          ...toolMetadata('Get Orderly Trading API Reference'),
           description:
-            "Get reference documentation for the core Orderly trading API: REST endpoints, WebSocket streams, or authentication. For `rest` or `websocket`, omitting `endpoint` lists every endpoint or stream with base URLs and auth requirements; supplying `endpoint` fuzzy-matches one item and returns its method/path or topic, auth, rate limits, parameters, message formats, and a TypeScript example. `type: 'auth'` returns the signing flow and ignores `endpoint`. Read-only bundled docs — it does not call the API and requires no credentials, rate limits, or side effects. Use `type` alone to discover valid names, then `endpoint` for detail; for historical analytics use get_indexer_api_info, for zero-auth public data use get_public_info_api_info, for DEX management use get_orderly_one_api_info, and for vault data use get_strategy_vault_api_info.",
+            "Get bundled reference documentation for the core Orderly trading API: REST endpoints, WebSocket streams, or Ed25519 authentication. Returns Markdown reference: for `rest` or `websocket`, omitting `endpoint` lists every endpoint or stream with base URLs and auth requirements; supplying `endpoint` fuzzy-matches one item and returns its method/path or topic, auth, rate limits, parameters, message formats, and a TypeScript example; `type: 'auth'` returns the signing flow steps and example and ignores `endpoint`. Use when implementing, debugging, or explaining authenticated trading endpoints, streams, or request signing; call `type` alone to discover valid names, then pass `endpoint` for detail. Read-only bundled docs — it does not call the API and requires no credentials, rate limits, or side effects. For historical analytics use get_indexer_api_info, for zero-auth public data use get_public_info_api_info, for DEX management use get_orderly_one_api_info, and for vault data use get_strategy_vault_api_info.",
           inputSchema: {
             type: 'object',
             properties: {
@@ -166,9 +180,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'get_indexer_api_info',
-          annotations: toolAnnotations('Get Indexer API Info'),
+          ...toolMetadata('Get Orderly Indexer API Reference'),
           description:
-            'Get reference documentation for the Orderly Indexer API, a read-only source of historical and aggregated trading data: volume and fee metrics, account events, trades, and rankings. Omit both parameters for an overview with base URLs, categories, common errors, and usage tips; pass `category` to discover all endpoints in an area, or `endpoint` to fuzzy-match one endpoint and return its parameters, request/response schemas, and TypeScript example (category takes precedence if both are supplied). Bundled docs lookup only — no API call, credentials, or rate limits. Use for analytics, dashboards, account history, and leaderboards; for live trading operations use get_api_info, and for zero-auth market data use get_public_info_api_info.',
+            'Get bundled reference documentation for the Orderly Indexer API, a read-only source of historical and aggregated trading data: volume and fee metrics, account events, trades, volume statistics, and rankings. Returns an overview with base URLs, categories, common errors, and usage tips when both parameters are omitted; pass `category` to list all endpoints in an area, or `endpoint` to fuzzy-match one endpoint and return its parameters, request/response schemas, and TypeScript example (category takes precedence if both are supplied). Use when you need historical analytics, dashboard metrics, account event history, or leaderboard/ranking endpoints; for authenticated live trading operations use get_api_info, and for zero-auth live market data use get_public_info_api_info or the live tools. Bundled docs lookup only — no API call, credentials, or rate limits.',
           inputSchema: {
             type: 'object',
             properties: {
@@ -187,9 +201,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'get_component_guide',
-          annotations: toolAnnotations('Get Orderly Component Guide'),
+          ...toolMetadata('Get Orderly Component Build Guide'),
           description:
-            "Get a curated build guide for a React UI component from the Orderly SDK, such as order-entry, orderbook, positions, or wallet-connector. Returns Markdown with required packages, key hooks, a complete TSX example, tips, styling notes, common mistakes, and related components; `complexity` selects the example depth — 'minimal' for a scaffold, 'advanced' for production wiring — and falls back to 'standard'. Guides include full code and can be long; a miss lists available guides and points to search_orderly_docs. Read-only static guidance — no network calls, credentials, rate limits, or side effects. Use for a known UI component; for SDK hook/type signatures use search_orderly_docs (scope 'sdk'), for end-to-end steps use explain_workflow, and for backend endpoints use get_api_info or the matching domain API tool.",
+            "Get a curated build guide for a React UI component from the Orderly SDK, such as order-entry, orderbook, positions, or wallet-connector. Returns Markdown with required packages, key hooks, a complete TSX example, tips, styling notes, common mistakes, and related components; `complexity` selects the example depth — 'minimal' for a scaffold, 'advanced' for production wiring — and falls back to 'standard'. Guides include full code and can be long; a miss lists available guides and points to search_orderly_docs. Use when you already know the UI component you want to build and need a ready-to-adapt implementation; for SDK hook/type signatures use search_orderly_docs (scope 'sdk'), for end-to-end steps use explain_workflow, and for backend endpoints use get_api_info or the matching domain API tool. Read-only static guidance — no network calls, credentials, rate limits, or side effects.",
           inputSchema: {
             type: 'object',
             properties: {
@@ -209,9 +223,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'get_orderly_one_api_info',
-          annotations: toolAnnotations('Get Orderly One API Info'),
+          ...toolMetadata('Get Orderly One API Reference'),
           description:
-            'Get reference documentation for the Orderly One API used to create, graduate, and manage a DEX, covering auth, DEX, graduation, theme, stats, leaderboard, and admin endpoints. Omit both parameters for an overview; pass `category` to discover all endpoints in an area, or `endpoint` to fuzzy-match one endpoint and return its method, parameters, and examples (category takes precedence if both are supplied). Responses flag agent-blocked or conditional operations such as DEX creation, deployment, and deletion. Read-only bundled docs — it never calls the API or requires credentials. Use for Orderly One/DEX-builder tasks; for core trading use get_api_info, for vault data use get_strategy_vault_api_info, and for analytics use get_indexer_api_info or get_public_info_api_info.',
+            'Get bundled reference documentation for the Orderly One API used to create, graduate, and manage a DEX, covering auth, DEX, graduation, theme, stats, leaderboard, and admin endpoints. Returns an overview with auth flow and categories when both parameters are omitted; pass `category` to list all endpoints in an area, or `endpoint` to fuzzy-match one endpoint and return its method, parameters, schemas, and examples (category takes precedence if both are supplied). Responses flag agent-blocked or conditional operations such as DEX creation, deployment, and deletion. Use when working on Orderly One or DEX-builder integrations and checking endpoint details or agent policy; for core trading use get_api_info, for vault data use get_strategy_vault_api_info, and for analytics use get_indexer_api_info or get_public_info_api_info. Read-only bundled docs — it never calls the API or requires credentials.',
           inputSchema: {
             type: 'object',
             properties: {
@@ -230,9 +244,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'get_strategy_vault_api_info',
-          annotations: toolAnnotations('Get Strategy Vault API Info'),
+          ...toolMetadata('Get Orderly Strategy Vault API Reference'),
           description:
-            'Get reference documentation for the Orderly Strategy Vault REST API covering vault performance, strategy providers, fund management, liquidity providers, and user stats. Omit both parameters for an overview with base URL and categories; pass `category` to discover all endpoints in an area, or `endpoint` to fuzzy-match one endpoint and return its full detail (category wins if both are supplied). Read-only bundled docs — it does not call the API and requires no credentials or rate limits. Use for vault/yield integrations; for core trading use get_api_info, for historical analytics use get_indexer_api_info, and for zero-auth market data use get_public_info_api_info.',
+            'Get bundled reference documentation for the Orderly Strategy Vault REST API covering vault performance, strategy providers, fund management, liquidity providers, and user stats. Returns an overview with base URL and categories when both parameters are omitted; pass `category` to list all endpoints in an area, or `endpoint` to fuzzy-match one endpoint and return its method, parameters, response schemas, and example (category wins if both are supplied). Use when building or debugging vault/yield integrations or looking up strategy-vault endpoints; for core trading use get_api_info, for historical analytics use get_indexer_api_info, and for zero-auth market data use get_public_info_api_info or the live tools. Read-only bundled docs — it does not call the API and requires no credentials or rate limits.',
           inputSchema: {
             type: 'object',
             properties: {
@@ -251,9 +265,9 @@ export function createMcpServer(): Server {
         },
         {
           name: 'get_public_info_api_info',
-          annotations: toolAnnotations('Get Public Info API Info'),
+          ...toolMetadata('Get Orderly Public Info API Reference'),
           description:
-            'Get reference documentation for the Orderly Public Info API — a zero-auth single endpoint (POST /v1/public/query) for market, account, and platform data selected by a `type` field. Covers 24 query types (marketSummary, accountState, orderbook, candles, topAddresses, whaleContext, etc.); `queryType` accepts exact, partial, or fuzzy names and returns params, response fields, example, weight, and freshness; `category` lists a group (queryType wins if both are supplied); omit both for the overview and rate-limit rules. Read-only bundled docs — it does not call the endpoint. Use instead of get_api_info for zero-auth public data; use get_api_info for authenticated trading, get_indexer_api_info for historical analytics, and get_strategy_vault_api_info for vault data.',
+            'Get bundled reference documentation for the Orderly Public Info API — a zero-auth single endpoint (POST /v1/public/query) for market, account, and platform data selected by a `type` field. Returns details for 24 query types (marketSummary, accountState, orderbook, candles, topAddresses, whaleContext, etc.): `queryType` accepts exact, partial, or fuzzy names and returns params, response fields, example, weight, and freshness; `category` lists a group (queryType wins if both are supplied); omit both for the overview and rate-limit rules. Use when you need the contract for zero-auth public data endpoints or rate-limit weights; use the live tools to fetch current data instead. Also use this instead of get_api_info for zero-auth public data, get_api_info for authenticated trading, get_indexer_api_info for historical analytics, and get_strategy_vault_api_info for vault data. Read-only bundled docs — it does not call the endpoint.',
           inputSchema: {
             type: 'object',
             properties: {

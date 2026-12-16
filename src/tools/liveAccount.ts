@@ -47,9 +47,13 @@ interface AddressLbStats {
 export const accountLiveTools = [
   ro(
     'get_leaderboard',
-    `Daily trading leaderboard: realized PnL and perp volume per trader over a date range ` +
-      `(YYYY-MM-DD). Supports pagination, broker/address filters, sort, and aggregation by ` +
-      `address, account, or date.${LIVE_NOTE}`,
+    `Daily trading leaderboard over a required date range (YYYY-MM-DD). Returns realized ` +
+      `PnL and perp volume per trader with pagination (page/size), optional broker_id and ` +
+      `address filters, sort order, and aggregation by address, address_per_builder, date, ` +
+      `or account. Use when you need ranked trader performance, daily PnL/volume ` +
+      `comparisons, or history for a specific address; for live current open-position ` +
+      `rankings use get_positions, for whale-style address rankings across metrics use ` +
+      `get_top_traders, and for historical event detail use get_events.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -106,13 +110,18 @@ export const accountLiveTools = [
       );
       return jsonResult(data, `${EVM_API_URL}${path}`);
     },
-    'Trading Leaderboard'
+    'Get Trading Leaderboard'
   ),
   ro(
     'get_positions',
     `Open-positions leaderboard: largest open positions by notional, optionally filtered by ` +
-      `account, broker, or symbol. Use it to scan the biggest risk concentrations on the ` +
-      `platform. Accepts a base tick (BTC) or full symbol (PERP_BTC_USDC).${LIVE_NOTE}`,
+      `account_id, broker_id, or symbol. Returns paginated position rows (offset/limit up to ` +
+      `500, sortable ASC/DESC) for scanning the biggest risk concentrations on the platform. ` +
+      `Accepts a base tick (BTC) or full symbol (PERP_BTC_USDC). Use when you need a ` +
+      `leaderboard of largest current positions or to inspect a broker/account's visible ` +
+      `open positions; for all platform positions on one symbol for heatmaps use ` +
+      `get_platform_positions, for a single address's full live snapshot use ` +
+      `get_agent_context, and for historical daily rankings use get_leaderboard.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -149,16 +158,18 @@ export const accountLiveTools = [
       );
       return jsonResult(data, `${QUERY_SERVICE_URL}${path}`);
     },
-    'Open Positions'
+    'Get Open Positions'
   ),
   ro(
     'resolve_address',
-    'Resolve a wallet address or account ID into its Orderly broker/account pairs. Accepts ' +
+    'Resolve a wallet address or Orderly account ID into its broker/account pairs. Accepts ' +
       'an EVM address (0x + 40 hex), a Solana address (43-44 base58 chars), or an account ID ' +
-      '(0x + 64 hex). Returns an array of {broker_id, account_id, …} pairs for the identity. ' +
-      'For address queries (not account IDs) each account is enriched with 90-day perp_volume ' +
-      'and realized_pnl, sorted by volume descending. First step of the address/explorer flow ' +
-      'before get_events, get_account_state, or get_agent_context.',
+      '(0x + 64 hex) and returns an array of {broker_id, account_id, …} pairs for the ' +
+      'identity. For address queries (not account IDs) each account is enriched with 90-day ' +
+      'perp_volume and realized_pnl, sorted by volume descending. Use as the first step of ' +
+      'any address/explorer flow to map a wallet to account IDs before get_events, ' +
+      'get_account_state, get_portfolio, or get_agent_context. Read-only live call to the ' +
+      'Orderly public API (no auth); identical calls are cached server-side.',
     {
       type: 'object',
       properties: {
@@ -228,14 +239,17 @@ export const accountLiveTools = [
   ),
   ro(
     'get_events',
-    'Historical trading events for an account: trades, settlements, liquidations, ADLs, and ' +
-      'margin transfers. Time range is capped at 31 days (wider ranges are clamped); omit both ' +
-      'times for the most recent page. Returns the RAW events payload — { events, ' +
-      'trading_event_next_cursor, page_size_limit, trades_count } — with versioned event ' +
-      'variants (v1/v2/v3 shapes for liquidations, settlements, ADLs, margin transfers) ' +
-      'exactly as the API returns them, without flattening. Pass trading_event_next_cursor ' +
-      'back as the cursor param to fetch the next page. Resolve an address to account_id ' +
-      'first with resolve_address.',
+    'Historical trading events for an Orderly account: trades, settlements, liquidations, ' +
+      'ADLs, and margin transfers. Time range is capped at 31 days (wider ranges are ' +
+      'clamped); omit both times for the most recent page. Returns the RAW events payload — ' +
+      '{ events, trading_event_next_cursor, page_size_limit, trades_count } — with versioned ' +
+      'event variants (v1/v2/v3 shapes for liquidations, settlements, ADLs, margin ' +
+      'transfers) exactly as the API returns them, without flattening. Pass ' +
+      'trading_event_next_cursor back as the cursor param to fetch the next page. Use when ' +
+      'you need detailed transaction/event history for an account; resolve an address to ' +
+      'account_id first with resolve_address, and use get_agent_context or get_account_state ' +
+      'for current positions and collateral. Read-only live call to the Orderly public API ' +
+      '(no auth); identical calls are cached server-side.',
     {
       type: 'object',
       properties: {
@@ -285,13 +299,19 @@ export const accountLiveTools = [
       );
       return jsonResult(data, `${QUERY_SERVICE_URL}/events_v2`);
     },
-    'Account Events'
+    'Get Account Events'
   ),
   ro(
     'get_account_state',
-    `Account snapshot for an address: collateral, margin ratios, 24h PnL, and all OPEN ` +
-      `positions (qty, notional, entry/mark price, leverage, est. liquidation price). ` +
-      `Only returns positions with a non-zero holding. Weight 5.${LIVE_NOTE}`,
+    `Account snapshot for an address: returns collateral, margin ratios, 24h PnL, and all ` +
+      `OPEN positions (qty, notional, entry/mark price, leverage, est. liquidation price). ` +
+      `Only returns positions with a non-zero holding; optionally scope by broker_id or ` +
+      `account_id. Use when you need a wallet's current margin health, collateral, or ` +
+      `open-position exposure; for a cheaper one-call bundle including held-symbol market ` +
+      `summaries use get_agent_context, for one symbol's position plus open orders use ` +
+      `get_position_context, and for historical equity curve use get_portfolio. Weight 5.${
+        LIVE_NOTE
+      }`,
     {
       type: 'object',
       properties: {
@@ -318,13 +338,17 @@ export const accountLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Account State'
+    'Get Account State'
   ),
   ro(
     'get_portfolio',
-    `Daily account-value time series with cumulative PnL (equity curve) for an address, ` +
-      `up to 365 days of UTC-day-aligned snapshots. Pair with resolve_address to map a ` +
-      `wallet to its account ids. Weight 5.${LIVE_NOTE}`,
+    `Daily account-value time series with cumulative PnL (equity curve) for an address, up ` +
+      `to 365 UTC-day-aligned snapshots. Returns the account's value and cumulative PnL ` +
+      `history; supports start_time/end_time Unix seconds, limit (default 90, max 365), and ` +
+      `optional broker_id/account_id scoping. Use when you need historical performance, ` +
+      `equity curve, or drawdown analysis for a wallet; pair with resolve_address to map a ` +
+      `wallet to account IDs, use get_account_state for the current snapshot, and use ` +
+      `get_events for individual trades and settlements. Weight 5.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -361,19 +385,22 @@ export const accountLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Portfolio'
+    'Get Portfolio'
   ),
   ro(
     'get_agent_context',
-    `Answer "what is this address doing on Orderly right now?" in one weight-2 call: the ` +
-      `account snapshot (account value, total/free collateral, margin ratio, 24h PnL, ` +
-      `open-order count), every open position (qty, notional, entry/mark price, leverage, ` +
-      `est. liquidation price), and a market-summary row for each symbol the account holds ` +
-      `(including 24h change percent). markets[] only includes symbols actually held — not ` +
-      `the whole universe. When account_id is omitted the API picks the primary account ` +
-      `(largest account value, main-account tiebreaker); scope with broker_id/account_id ` +
-      `for sub-accounts. Cheaper than calling accountState + openOrders + marketSummary ` +
-      `separately.${LIVE_NOTE}`,
+    `Answer "what is this address doing on Orderly right now?" in one weight-2 call. ` +
+      `Returns the account snapshot (account value, total/free collateral, margin ratio, ` +
+      `24h PnL, open-order count), every open position (qty, notional, entry/mark price, ` +
+      `leverage, est. liquidation price), and a market-summary row for each symbol the ` +
+      `account holds (including 24h change percent); markets[] only includes symbols ` +
+      `actually held — not the whole universe. When account_id is omitted the API picks the ` +
+      `primary account (largest account value, main-account tiebreaker); scope with ` +
+      `broker_id/account_id for sub-accounts. Use as the default first call for a wallet's ` +
+      `live trading state because it is cheaper than calling accountState + openOrders + ` +
+      `marketSummary separately; for one-symbol detail use get_position_context, for full ` +
+      `history/events use get_portfolio or get_events, and for whale research use ` +
+      `get_whale_context.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -400,17 +427,20 @@ export const accountLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Agent Context'
+    'Get Agent Context'
   ),
   ro(
     'get_position_context',
-    `Single-symbol view of what an address is doing on one market, in one weight-2 call: ` +
-      `the matching open position (if any), open orders for that symbol, a market snapshot ` +
-      `(mark/index price, 24h stats, funding), and an account risk summary (collateral, ` +
-      `margin ratios). Accepts a base tick (BTC) or full symbol (PERP_BTC_USDC); optional ` +
-      `broker_id/account_id scope the account — when account_id is omitted the API picks ` +
-      `the primary account. Cheaper than calling accountState + openOrders + marketSummary ` +
-      `separately. For every held symbol at once use get_agent_context.${LIVE_NOTE}`,
+    `Single-symbol view of what an address is doing on one market, in one weight-2 call. ` +
+      `Returns the matching open position (if any), open orders for that symbol, a market ` +
+      `snapshot (mark/index price, 24h stats, funding), and an account risk summary ` +
+      `(collateral, margin ratios). Accepts a base tick (BTC) or full symbol ` +
+      `(PERP_BTC_USDC); optional broker_id/account_id scope the account — when account_id ` +
+      `is omitted the API picks the primary account. Use when you need to inspect or ` +
+      `explain one market position and its open orders without several calls; it is cheaper ` +
+      `than calling accountState + openOrders + marketSummary separately. For every held ` +
+      `symbol at once use get_agent_context; for the symbol's orderbook or candles use ` +
+      `get_market_detail.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -444,6 +474,6 @@ export const accountLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Position Context'
+    'Get Position Context'
   ),
 ];

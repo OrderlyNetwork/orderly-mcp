@@ -177,20 +177,23 @@ function buildMarketsResponse(bundle: RawBundle, q: MarketsQuery) {
 export const marketLiveTools = [
   ro(
     'get_markets',
-    `Snapshot of all active perpetual markets: the futures market list, 24h price ` +
-      `changes, and per-symbol open interest. Returns an object { markets, priceChanges, ` +
-      `openInterest }. Each market row reports 24h volume as volume_24h_usd (USD notional) ` +
-      `and volume_24h_base (base-token quantity), and open interest as open_interest_usd ` +
-      `(notional, oi * mark_price) and open_interest_base (base-token quantity); the raw ` +
-      `upstream names 24h_amount / 24h_volume / open_interest are not returned. ` +
-      `priceChanges rows report percent changes per window (change_5m_pct … change_30d_pct) ` +
-      `computed from last_price, not the raw lookback prices; openInterest rows report ` +
-      `long_oi_base / short_oi_base plus long_oi_usd / short_oi_usd. Optional search ` +
-      `(a case-insensitive substring on the symbol), sort_by (volume_24h_usd | ` +
+    `Snapshot of all active Orderly perpetual markets combining the futures market list, ` +
+      `24h price changes, and per-symbol open interest. Returns an object { markets, ` +
+      `priceChanges, openInterest }. Each market row reports 24h volume as volume_24h_usd ` +
+      `(USD notional) and volume_24h_base (base-token quantity), and open interest as ` +
+      `open_interest_usd (notional, oi * mark_price) and open_interest_base (base-token ` +
+      `quantity); the raw upstream names 24h_amount / 24h_volume / open_interest are not ` +
+      `returned. priceChanges rows report percent changes per window (change_5m_pct … ` +
+      `change_30d_pct) computed from last_price, not the raw lookback prices; openInterest ` +
+      `rows report long_oi_base / short_oi_base plus long_oi_usd / short_oi_usd. Optional ` +
+      `search (a case-insensitive substring on the symbol), sort_by (volume_24h_usd | ` +
       `volume_24h_base | change_24h_pct | open_interest_usd | open_interest_base | symbol), ` +
       `limit (max 200), and desc (default true) filter and rank the markets and trim the ` +
-      `priceChanges / openInterest arrays to the same symbol set. Defaults to the top 50 ` +
-      `markets by USD volume; pass limit: 200 for the full set.${LIVE_NOTE}`,
+      `priceChanges / openInterest arrays to the same symbol set; defaults to the top 50 ` +
+      `markets by USD volume. Use when you need a current market overview, symbol ` +
+      `discovery, top movers, or open-interest ranking; for one symbol's orderbook or ` +
+      `candles use get_market_detail, for platform totals use get_market_summary, and for ` +
+      `historical daily totals use get_dashboard_main.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -237,15 +240,20 @@ export const marketLiveTools = [
         `${EVM_API_URL}/v1/public/market_info/traders_open_interests`,
       ]);
     },
-    'Markets'
+    'Get Perp Markets'
   ),
   ro(
     'get_market_detail',
-    `Composite single-symbol bundle for the market detail page. Returns only the ` +
-      `requested sections (default: all of market info, top-50 orderbook levels, ` +
-      `recent trades, funding history, and OHLCV candles). Requesting fewer sections ` +
-      `keeps the payload small. Accepts a base tick (BTC) or full symbol ` +
-      `(PERP_BTC_USDC).${LIVE_NOTE}`,
+    `Composite single-symbol market-detail bundle for one perpetual market. Returns only ` +
+      `the requested sections (default: all of market info, top-50 orderbook levels, ` +
+      `recent trades, funding history, and 168 OHLCV candles) and keeps the payload small ` +
+      `when fewer sections are requested. Accepts a base tick (BTC) or full symbol ` +
+      `(PERP_BTC_USDC), resolves unknown or ambiguous symbols with an actionable error, ` +
+      `and supports candles_interval 5m, 15m, 1h (default), 4h, or 1d. Use when you need ` +
+      `orderbook depth, recent trades, funding history, or candles for a single market; ` +
+      `for a market universe overview use get_markets, for symbol leverage/tick/lot rules ` +
+      `use get_symbol_info, and for an address's exposure to this market use ` +
+      `get_position_context.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -299,13 +307,19 @@ export const marketLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Market Detail'
+    'Get Market Detail'
   ),
   ro(
     'get_symbol_info',
-    `Full configuration for a single perpetual symbol: leverage limits (1/base_imr), ` +
-      `tick/lot sizes, price precision, and status flags. Returns the symbol info object. ` +
-      `Accepts a base tick (BTC) or full symbol.${LIVE_NOTE}`,
+    `Full configuration and trading rules for one perpetual symbol. Returns leverage ` +
+      `limits (1/base_imr), margin details, tick and lot sizes, price/quantity precision, ` +
+      `and status flags as the symbol info object. Accepts a base tick (BTC) or full symbol ` +
+      `(PERP_BTC_USDC), including broker-suffixed symbols, and throws an actionable error ` +
+      `with active candidates when the symbol is unknown or ambiguous. Use when you need ` +
+      `contract specs for order sizing, price rounding, or leverage limits before placing ` +
+      `or simulating an order; for current prices, orderbook, or candles use ` +
+      `get_market_detail, for the symbol universe use get_markets, and for live account ` +
+      `positions use get_agent_context or get_account_state.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -323,13 +337,16 @@ export const marketLiveTools = [
       );
       return jsonResult(data, `${EVM_API_URL}/v1/public/info/{symbol}`);
     },
-    'Symbol Info'
+    'Get Symbol Info'
   ),
   ro(
     'get_market_summary',
-    `Live platform-wide market snapshot: 24h volume, open interest, trader counts, ` +
-      `and fee totals across all symbols, with per-market price, funding, and volume ` +
-      `rows. For historical daily time series use get_dashboard_main.${LIVE_NOTE}`,
+    `Live platform-wide market snapshot for Orderly. Returns 24h volume, open interest, ` +
+      `trader counts, and fee totals across all symbols, with per-market price, funding, ` +
+      `and volume rows. Use when you need a quick current protocol-wide market health ` +
+      `check or aggregate trading activity; for historical daily totals and time series ` +
+      `use get_dashboard_main, for single-market metrics and candles use get_market_detail, ` +
+      `and for a filterable symbol universe use get_markets.${LIVE_NOTE}`,
     { type: 'object', properties: {}, required: [], additionalProperties: false },
     async () => {
       const data = await withCache(cacheKey('get_market_summary', {}), LIVE_TTL_MS, () =>
@@ -337,13 +354,17 @@ export const marketLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Market Summary'
+    'Get Market Summary'
   ),
   ro(
     'get_funding_comparison',
-    `Cross-exchange funding rate comparison: last value plus 1d/7d/30d averages per ` +
-      `symbol across venues (Orderly vs. Binance, Bybit, etc.). Omit symbol for all ` +
-      `symbols. For 8-hour funding rate history use get_funding_rates.${LIVE_NOTE}`,
+    `Cross-exchange funding rate comparison for perpetual markets. Returns the last ` +
+      `funding value plus 1d/7d/30d averages per symbol across venues (Orderly vs. ` +
+      `Binance, Bybit, etc.); omit symbol to compare all symbols or pass a base tick ` +
+      `(BTC) or full symbol. Use when you need to compare Orderly funding rates with ` +
+      `other exchanges, spot funding arbitrage, or judge positioning sentiment; for ` +
+      `Orderly's own 8-hour funding-rate history over time use get_funding_rates, and for ` +
+      `current market rows use get_markets or get_market_detail.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -367,13 +388,17 @@ export const marketLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Funding Rate Comparison'
+    'Get Funding Comparison'
   ),
   ro(
     'get_recent_liquidations',
-    `Recent individual liquidation events for one symbol: side, size, notional, ` +
-      `mark/liquidation price, and the liquidated account, newest-first. Accepts a base ` +
-      `tick (BTC) or full symbol.${LIVE_NOTE}`,
+    `Recent individual liquidation events for one perpetual symbol, newest-first. Returns ` +
+      `side, size, notional, mark/liquidation price, and the liquidated account for up to ` +
+      `limit events (default 50, max 500). Accepts a base tick (BTC) or full symbol. Use ` +
+      `when you need to monitor liquidation cascades, check recent risk events on a ` +
+      `market, or analyze forced selling/buying pressure; for platform-wide open positions ` +
+      `use get_platform_positions, for historical account liquidation events use ` +
+      `get_events, and for current prices use get_markets.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -402,15 +427,20 @@ export const marketLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Recent Liquidations'
+    'Get Recent Liquidations'
   ),
   ro(
     'get_top_traders',
-    `Top addresses ranked by a chosen metric (notional, volume, PnL, or trade count) ` +
-      `for a symbol or platform-wide. Paginated via cursor. The first step for whale ` +
-      `research before drilling in with get_whale_context or get_agent_context.${
+    `Top trader addresses ranked by a chosen metric (notional, 24h/7d/30d volume, ` +
+      `24h/7d/30d PnL, or 24h trade count) for one symbol or platform-wide. Returns ` +
+      `paginated address rankings with an opaque cursor, optional min_notional filter, ` +
+      `and page size up to 200. Use when you need to identify top traders or whales on a ` +
+      `market or platform as the first step in whale research, then drill into an address ` +
+      `with get_whale_context or get_agent_context; use get_leaderboard for daily ` +
+      `realized PnL/volume by date and get_platform_positions for open-position ` +
+      `concentration.${
         LIVE_NOTE
-      } Weight 10 per call — prefer a limit and cursor over repeated full pages.`,
+      } Weight 10 per call — prefer a modest limit and cursor over repeated full pages.`,
     {
       type: 'object',
       properties: {
@@ -462,13 +492,17 @@ export const marketLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Top Traders'
+    'Get Top Traders'
   ),
   ro(
     'get_whale_context',
-    `Whale research bundle for a single address: account state (collateral, PnL), open ` +
-      `positions, and recent trades. Requires an address; optionally scope to a broker or ` +
-      `account_id. Weight 3.${LIVE_NOTE}`,
+    `Whale research bundle for a single wallet address. Returns account state (collateral, ` +
+      `PnL), open positions, and recent trades, optionally scoped to a broker_id or ` +
+      `account_id with recent_trades_limit up to 100. Use when investigating what a ` +
+      `specific large trader or address holds and has traded; start with get_top_traders to ` +
+      `discover addresses or resolve_address to map a wallet/account ID, and use ` +
+      `get_agent_context for a compact live account/position summary or get_events for ` +
+      `detailed historical events. Weight 3.${LIVE_NOTE}`,
     {
       type: 'object',
       properties: {
@@ -498,13 +532,17 @@ export const marketLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Whale Context'
+    'Get Whale Context'
   ),
   ro(
     'get_platform_positions',
-    `Platform-wide open positions for a symbol (large-position liquidation-heatmap data). ` +
-      `Returns up to 1000 positions filtered by minimum notional. Accepts a base tick ` +
-      `(BTC) or full symbol.${
+    `Platform-wide open positions for one symbol, intended for large-position risk and ` +
+      `liquidation-heatmap analysis. Returns up to 1000 positions filtered by minimum ` +
+      `notional and accepts a base tick (BTC) or full symbol. Use when you need to see ` +
+      `where large positions are concentrated or scan liquidation risk across traders on ` +
+      `one market; for a curated leaderboard of largest positions by account/broker/symbol ` +
+      `use get_positions, for recent liquidation events use get_recent_liquidations, and ` +
+      `for per-address context use get_whale_context.${
         LIVE_NOTE
       } Weight 20 per call — the heaviest query on this server; the cache makes repeats free.`,
     {
@@ -536,13 +574,16 @@ export const marketLiveTools = [
       );
       return jsonResult(data, QUERY_SOURCE);
     },
-    'Platform Positions'
+    'Get Platform Positions'
   ),
   ro(
     'get_insurance_fund',
-    `Orderly insurance fund balance, holdings, and status. The insurance fund is the ` +
-      `protocol's backstop capital that absorbs socialized liquidation losses; the ` +
-      `response reports the fund's total value and its per-symbol holdings.${LIVE_NOTE}`,
+    `Orderly insurance fund status and holdings. Returns the protocol's insurance fund ` +
+      `balance, total value, per-symbol holdings, and status; the fund is the backstop ` +
+      `capital that absorbs socialized liquidation losses. Use when you need to assess ` +
+      `protocol solvency, liquidation-loss backstop capacity, or insurance fund holdings; ` +
+      `for current market risk use get_market_summary or get_platform_positions, and for ` +
+      `historical platform totals use get_dashboard_main.${LIVE_NOTE}`,
     { type: 'object', properties: {}, required: [], additionalProperties: false },
     async () => {
       const data = await withCache(cacheKey('get_insurance_fund', {}), LIVE_TTL_MS, () =>
@@ -550,6 +591,6 @@ export const marketLiveTools = [
       );
       return jsonResult(data, `${EVM_API_URL}/v1/public/insurancefund`);
     },
-    'Insurance Fund'
+    'Get Insurance Fund'
   ),
 ];

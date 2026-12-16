@@ -23,8 +23,13 @@ describe('tool metadata', () => {
     expect(typeof instructions).toBe('string');
     expect(instructions).toBeTruthy();
     expect(instructions).toContain('read-only');
+    expect(instructions).toContain('hosted');
     expect(instructions).toContain('search_orderly_docs');
-    expect(instructions).toMatch(/Trading MCP|CLI/);
+    expect(instructions).toContain('Trading MCP');
+    expect(instructions).toContain('CLI');
+    expect(instructions).toContain('skills');
+    expect(instructions).toContain('testnet');
+    expect(instructions).toContain('https://orderly.network/skill.md');
   });
 
   it('marks every tool as read-only and non-destructive', async () => {
@@ -32,12 +37,14 @@ describe('tool metadata', () => {
 
     expect(tools.length).toBeGreaterThan(0);
     for (const tool of tools) {
+      expect(tool.title, tool.name).toBeTruthy();
       expect(tool.annotations, tool.name).toMatchObject({
         title: expect.any(String),
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
       });
+      expect(tool.title, tool.name).toBe(tool.annotations?.title);
     }
   });
 
