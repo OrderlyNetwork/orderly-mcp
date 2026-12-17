@@ -1,0 +1,13 @@
+{
+  "name": "orderly",
+  "version": "1.0.0",
+  "description": "Query Orderly Network docs, APIs, SDK symbols, contracts, and live read-only perpetual futures market data from Gemini CLI.",
+  "mcpServers": {
+    "orderly": {
+      "description": "Hosted read-only Orderly Network MCP server for docs, APIs, SDK symbols, contracts, and live market, account, and analytics data.",
+      "httpUrl": "https://mcp.orderly.network/",
+      "timeout": 30000
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

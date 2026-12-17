@@ -72,6 +72,22 @@ The command writes the correct config for the client, merges with existing serve
 For the goal-driven flow that also asks what the user wants to build or trade, use the onboarding
 runbook at <https://orderly.network/skill.md>.
 
+### Gemini CLI extension
+
+This repository is also a Gemini CLI extension: `gemini-extension.json` at the repository root connects Gemini CLI to the hosted read-only MCP server at `https://mcp.orderly.network/` and loads the context in [`GEMINI.md`](./GEMINI.md). No authentication or local install is required.
+
+```bash
+gemini extensions install https://github.com/OrderlyNetwork/orderly-mcp
+```
+
+For a manual configuration instead of the extension:
+
+```bash
+gemini mcp add --scope user --transport http orderly https://mcp.orderly.network/
+```
+
+For the local stdio fallback, remove or disable the extension's hosted server and configure the local package with `npx @orderly.network/mcp-server init --client gemini --transport stdio --yes`.
+
 ---
 
 ## What This Server Provides
