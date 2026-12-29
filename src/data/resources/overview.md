@@ -1,6 +1,6 @@
 # Orderly Network Overview
 
-Orderly Network is an omnichain perpetual futures infrastructure that enables developers to build DeFi trading applications with shared liquidity across multiple blockchains.
+Orderly Network is an omnichain perpetual futures infrastructure that enables developers to build DeFi trading applications with shared liquidity across multiple blockchains. Traders can use the same liquidity directly through Orderly's own front-end, Orderly App (app.orderly.network).
 
 ## Core Value Proposition
 
@@ -114,6 +114,8 @@ All private endpoints use Ed25519 signature authentication:
 3. **Configure Provider**: Wrap app with OrderlyConfigProvider
 4. **Connect Wallet**: Use useWalletConnector and useAccount
 5. **Start Trading**: Use useOrderEntry for orders
+
+To trade without building anything, use Orderly's own front-end, Orderly App: app.orderly.network
 
 ## Important Links
 

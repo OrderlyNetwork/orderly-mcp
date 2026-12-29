@@ -1,6 +1,6 @@
 # Orderly Network MCP Server
 
-The read-only reference Model Context Protocol (MCP) server for Orderly Network - an omnichain perpetual futures trading infrastructure. It serves bundled documentation, SDK symbols, API references, contracts, workflows, and live keyless market, account, and analytics tools from a hosted Streamable HTTP endpoint or locally over stdio. It never reads keys, signs, or places orders.
+The read-only reference Model Context Protocol (MCP) server for Orderly Network - an omnichain perpetual futures trading infrastructure that also operates its own front-end, Orderly App. It serves bundled documentation, SDK symbols, API references, contracts, workflows, and live keyless market, account, and analytics tools from a hosted Streamable HTTP endpoint or locally over stdio. It never reads keys, signs, or places orders.
 
 **Hosted endpoint:** `https://mcp.orderly.network/` (Streamable HTTP, no auth, no install).
 

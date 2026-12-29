@@ -1585,8 +1585,8 @@
       ],
       "steps": [
         {
-          "title": "Sign In to Orderly DEX Platform",
-          "description": "Navigate to the Orderly DEX platform and log in with any wallet.",
+          "title": "Sign In to Orderly One",
+          "description": "Navigate to Orderly One (https://dex.orderly.network/) and log in with any wallet.",
           "code": "// Visit:\nhttps://dex.orderly.network/"
         },
         {
@@ -5715,9 +5715,9 @@
           "important": "You cannot force a specific decimal separator on the native iOS numeric keyboard. Always handle both dot and comma separators."
         },
         {
-          "title": "Consider Orderly DEX Portal for No-Code Customization",
-          "description": "The Orderly DEX portal provides a no-code/low-code way to customize your DEX while maintaining SDK updates automatically.",
-          "code": "// Orderly DEX Portal:\n// https://dex.orderly.network/"
+          "title": "Consider Orderly One for No-Code Customization",
+          "description": "Orderly One provides a no-code/low-code way to customize your DEX while maintaining SDK updates automatically.",
+          "code": "// Orderly One:\n// https://dex.orderly.network/"
         }
       ],
       "commonIssues": [
@@ -5731,7 +5731,7 @@
         },
         {
           "issue": "Custom components break after SDK updates.",
-          "solution": "When building custom components with the Hooks SDK, rely on stable hook interfaces rather than internal implementation details. Consider the Orderly DEX portal for automatic update compatibility."
+          "solution": "When building custom components with the Hooks SDK, rely on stable hook interfaces rather than internal implementation details. Consider Orderly One for automatic update compatibility."
         }
       ],
       "relatedWorkflows": [
@@ -5930,9 +5930,9 @@
           "important": "Best for teams who need complete control over every aspect of the integration or are building in non-JavaScript environments."
         },
         {
-          "title": "Consider Orderly DEX Portal (No-Code)",
-          "description": "For the fastest deployment with minimal development, use the Orderly DEX portal for a no-code/low-code solution with automatic SDK updates.",
-          "code": "// Orderly DEX Portal:\n// https://dex.orderly.network/"
+          "title": "Consider Orderly One (No-Code)",
+          "description": "For the fastest deployment with minimal development, use Orderly One for a no-code/low-code solution with automatic SDK updates.",
+          "code": "// Orderly One:\n// https://dex.orderly.network/"
         }
       ],
       "commonIssues": [
@@ -12656,8 +12656,8 @@
           ],
           "steps": [
             {
-              "title": "Sign In to Orderly DEX Platform",
-              "description": "Navigate to the Orderly DEX platform and log in with any wallet.",
+              "title": "Sign In to Orderly One",
+              "description": "Navigate to Orderly One (https://dex.orderly.network/) and log in with any wallet.",
               "code": "// Visit:\nhttps://dex.orderly.network/"
             },
             {
@@ -18920,9 +18920,9 @@
               "important": "You cannot force a specific decimal separator on the native iOS numeric keyboard. Always handle both dot and comma separators."
             },
             {
-              "title": "Consider Orderly DEX Portal for No-Code Customization",
-              "description": "The Orderly DEX portal provides a no-code/low-code way to customize your DEX while maintaining SDK updates automatically.",
-              "code": "// Orderly DEX Portal:\n// https://dex.orderly.network/"
+              "title": "Consider Orderly One for No-Code Customization",
+              "description": "Orderly One provides a no-code/low-code way to customize your DEX while maintaining SDK updates automatically.",
+              "code": "// Orderly One:\n// https://dex.orderly.network/"
             }
           ],
           "commonIssues": [
@@ -18936,7 +18936,7 @@
             },
             {
               "issue": "Custom components break after SDK updates.",
-              "solution": "When building custom components with the Hooks SDK, rely on stable hook interfaces rather than internal implementation details. Consider the Orderly DEX portal for automatic update compatibility."
+              "solution": "When building custom components with the Hooks SDK, rely on stable hook interfaces rather than internal implementation details. Consider Orderly One for automatic update compatibility."
             }
           ],
           "relatedWorkflows": [
@@ -19243,9 +19243,9 @@
               "important": "Best for teams who need complete control over every aspect of the integration or are building in non-JavaScript environments."
             },
             {
-              "title": "Consider Orderly DEX Portal (No-Code)",
-              "description": "For the fastest deployment with minimal development, use the Orderly DEX portal for a no-code/low-code solution with automatic SDK updates.",
-              "code": "// Orderly DEX Portal:\n// https://dex.orderly.network/"
+              "title": "Consider Orderly One (No-Code)",
+              "description": "For the fastest deployment with minimal development, use Orderly One for a no-code/low-code solution with automatic SDK updates.",
+              "code": "// Orderly One:\n// https://dex.orderly.network/"
             }
           ],
           "commonIssues": [
